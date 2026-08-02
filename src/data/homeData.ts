@@ -1,12 +1,50 @@
+import {
+  Briefcase,
+  Code2,
+  GraduationCap,
+} from "lucide-react";
+
 export const skillsData = [
-  "React",
-  "Next.js",
-  "TypeScript",
-  "Tailwind CSS",
-  "JavaScript",
-  "HTML5",
-  "CSS3",
-  "Git",
+  {
+    name: "React",
+    description: "UI Library",
+    icon: "⚛️",
+  },
+  {
+    name: "Next.js",
+    description: "React Framework",
+    icon: "▲",
+  },
+  {
+    name: "TypeScript",
+    description: "Typed JavaScript",
+    icon: "TS",
+  },
+  {
+    name: "Tailwind CSS",
+    description: "Utility CSS",
+    icon: "🌊",
+  },
+  {
+    name: "JavaScript",
+    description: "Programming",
+    icon: "JS",
+  },
+  {
+    name: "HTML5",
+    description: "Markup",
+    icon: "5",
+  },
+  {
+    name: "CSS3",
+    description: "Styling",
+    icon: "3",
+  },
+  {
+    name: "Git",
+    description: "Version Control",
+    icon: "⌘",
+  },
 ];
 
 export const projectsData = [
@@ -29,22 +67,63 @@ export const projectsData = [
 
 export const experiencesData = [
   {
-    title: "Frontend Developer",
-    company: "Tech Company",
-    date: "2023 - Present",
-    description: "Building modern web applications with React, Next.js, and TypeScript.",
+    icon: Briefcase,
+    title: "توسعه‌دهنده فرانت‌اند",
+    company: "تکنوا راهکارها",
+    date: "۱۴۰۲ - اکنون",
+    description:
+      "طراحی و توسعه اپلیکیشن‌های مدرن با React، Next.js و TypeScript با تمرکز بر عملکرد، مقیاس‌پذیری و تجربه کاربری عالی.",
+    skills: [
+      "React",
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+    ],
   },
+
   {
-    title: "Frontend Developer",
-    company: "Digital Agency",
-    date: "2021 - 2023",
-    description: "Developed and maintained user interfaces for various clients.",
+    icon: Briefcase,
+    title: "توسعه‌دهنده فرانت‌اند",
+    company: "استودیو وب‌کرفت",
+    date: "۱۴۰۰ - ۱۴۰۲",
+    description:
+      "توسعه و نگهداری رابط‌های کاربری برای پروژه‌های مختلف و همکاری نزدیک با تیم‌های طراحی و بک‌اند.",
+    skills: [
+      "React",
+      "JavaScript",
+      "Redux",
+      "SCSS",
+    ],
   },
+
   {
-    title: "Junior Developer",
-    company: "Startup",
-    date: "2020 - 2021",
-    description: "Worked on multiple frontend projects using React and JavaScript.",
+    icon: Code2,
+    title: "توسعه‌دهنده جونیور",
+    company: "دیجیتال آریا",
+    date: "۱۳۹۹ - ۱۴۰۰",
+    description:
+      "فعالیت روی پروژه‌های مختلف فرانت‌اند و کسب تجربه در ساخت رابط‌های کاربری واکنش‌گرا و بهینه.",
+    skills: [
+      "React",
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+    ],
+  },
+
+  {
+    icon: GraduationCap,
+    title: "کارآموز فرانت‌اند",
+    company: "کدینو",
+    date: "۱۳۹۸ - ۱۳۹۹",
+    description:
+      "کمک به توسعه کامپوننت‌های رابط کاربری، رفع باگ‌ها و تقویت مهارت‌های توسعه وب.",
+    skills: [
+      "JavaScript",
+      "HTML5",
+      "CSS3",
+      "Git",
+    ],
   },
 ];
 
