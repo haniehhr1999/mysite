@@ -12,6 +12,7 @@
     "@emailjs/browser": "^4.4.1",
     "@hookform/resolvers": "^5.4.0",
     "@radix-ui/react-avatar": "^1.2.2",
+    "axios": "^1.19.0",
     "class-variance-authority": "^0.7.1",
     "framer-motion": "^12.42.2",
     "lucide-react": "^1.25.0",
