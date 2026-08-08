@@ -1,19 +1,53 @@
 "use client";
 
-import { ChangeEvent, FormEvent, KeyboardEvent, useState } from "react";
+// ============================================================
+// Imports
+// ============================================================
+
 import {
-  X,
-  Plus,
-  Globe,
-  Star,
+  ChangeEvent,
+  FormEvent,
+  KeyboardEvent,
+  useEffect,
+  useState,
+} from "react";
+
+import {
   FolderKanban,
-  Upload,
+  Globe,
   ImageIcon,
+  Plus,
+  Star,
   Trash2,
+  Upload,
+  X,
 } from "lucide-react";
 
 import { FaGithub } from "react-icons/fa";
 
+// shadcn/ui components
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+
+// ============================================================
+// Types
+// ============================================================
+
+// Final project data that will be sent to the parent component.
 export interface ProjectFormData {
   title: string;
   description: string;
@@ -25,15 +59,18 @@ export interface ProjectFormData {
   featured: boolean;
 }
 
+// Props received by the ProjectModal component.
 interface ProjectModalProps {
   onClose: () => void;
 
-  onSubmit?: (
-    data: ProjectFormData,
-    imageFile: File | null,
-  ) => void;
+  onSubmit?: (data: ProjectFormData, imageFile: File | null) => void;
 }
 
+// ============================================================
+// Initial Form State
+// ============================================================
+
+// Initial values used when creating a new project.
 const initialForm: ProjectFormData = {
   title: "",
   description: "",
@@ -45,29 +82,48 @@ const initialForm: ProjectFormData = {
   featured: false,
 };
 
-const ProjectModal = ({
-  onClose,
-  onSubmit,
-}: ProjectModalProps) => {
-  const [form, setForm] =
-    useState<ProjectFormData>(initialForm);
+// ============================================================
+// Project Modal
+// ============================================================
 
+const ProjectModal = ({ onClose, onSubmit }: ProjectModalProps) => {
+  // ==========================================================
+  // Form State
+  // ==========================================================
+
+  // Stores all normal project fields.
+  const [form, setForm] = useState<ProjectFormData>(initialForm);
+
+  // Stores the temporary technology input.
   const [technology, setTechnology] = useState("");
 
-  const [imageFile, setImageFile] =
-    useState<File | null>(null);
+  // Stores the actual selected image file.
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
-  const [imagePreview, setImagePreview] =
-    useState("");
+  // Stores the temporary browser preview URL.
+  const [imagePreview, setImagePreview] = useState("");
 
-  // ----------------------------
-  // Inputs
-  // ----------------------------
+  // ==========================================================
+  // Cleanup Preview URL
+  // ==========================================================
 
+  // Releases the blob URL when the component unmounts
+  // or when the preview URL changes.
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
+  // ==========================================================
+  // Normal Inputs
+  // ==========================================================
+
+  // Handles title, slug, description and URL inputs.
   const handleChange = (
-    e: ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
-    >,
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     const { name, value } = e.target;
 
@@ -77,36 +133,59 @@ const ProjectModal = ({
     }));
   };
 
-  // ----------------------------
-  // Image
-  // ----------------------------
+  // ==========================================================
+  // Image Picker
+  // ==========================================================
 
-  const handleImageChange = (
-    e: ChangeEvent<HTMLInputElement>,
-  ) => {
+  // Handles selecting or replacing the project image.
+  const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
+    // Stop when no file is selected.
     if (!file) return;
 
+    // Make sure the selected file is an image.
     if (!file.type.startsWith("image/")) {
+      alert("لطفاً یک فایل تصویری انتخاب کنید.");
       return;
     }
 
+    // Limit image size to 5MB.
+    if (file.size > 5 * 1024 * 1024) {
+      alert("حجم تصویر نباید بیشتر از 5 مگابایت باشد.");
+
+      return;
+    }
+
+    // Release the previous preview URL.
     if (imagePreview) {
       URL.revokeObjectURL(imagePreview);
     }
 
+    // Create a temporary preview URL.
     const previewUrl = URL.createObjectURL(file);
 
+    // Save the actual file.
     setImageFile(file);
+
+    // Save the preview URL.
     setImagePreview(previewUrl);
 
+    // Store only the file name in the current form.
     setForm((prev) => ({
       ...prev,
       image: file.name,
     }));
+
+    // Reset the file input.
+    e.target.value = "";
   };
 
+  // ==========================================================
+  // Remove Image
+  // ==========================================================
+
+  // Removes the selected project image.
   const removeImage = () => {
     if (imagePreview) {
       URL.revokeObjectURL(imagePreview);
@@ -121,18 +200,20 @@ const ProjectModal = ({
     }));
   };
 
-  // ----------------------------
+  // ==========================================================
   // Technologies
-  // ----------------------------
+  // ==========================================================
 
+  // Adds a new technology to the technologies array.
   const addTechnology = () => {
     const value = technology.trim();
 
+    // Ignore empty values.
     if (!value) return;
 
+    // Prevent duplicate technologies.
     const exists = form.technologies.some(
-      (item) =>
-        item.toLowerCase() === value.toLowerCase(),
+      (item) => item.toLowerCase() === value.toLowerCase(),
     );
 
     if (exists) {
@@ -140,40 +221,50 @@ const ProjectModal = ({
       return;
     }
 
+    // Add technology to the project.
     setForm((prev) => ({
       ...prev,
-      technologies: [
-        ...prev.technologies,
-        value,
-      ],
+      technologies: [...prev.technologies, value],
     }));
 
+    // Clear technology input.
     setTechnology("");
   };
 
+  // Removes a technology from the array.
   const removeTechnology = (tech: string) => {
     setForm((prev) => ({
       ...prev,
-      technologies:
-        prev.technologies.filter(
-          (item) => item !== tech,
-        ),
+
+      technologies: prev.technologies.filter((item) => item !== tech),
     }));
   };
 
-  const handleTechnologyKeyDown = (
-    e: KeyboardEvent<HTMLInputElement>,
-  ) => {
+  // Allows adding technologies using the Enter key.
+  const handleTechnologyKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") {
       e.preventDefault();
       addTechnology();
     }
   };
 
-  // ----------------------------
-  // Reset
-  // ----------------------------
+  // ==========================================================
+  // Featured Switch
+  // ==========================================================
 
+  // Updates the featured boolean value.
+  const handleFeaturedChange = (checked: boolean) => {
+    setForm((prev) => ({
+      ...prev,
+      featured: checked,
+    }));
+  };
+
+  // ==========================================================
+  // Reset Form
+  // ==========================================================
+
+  // Resets all form state to its initial values.
   const resetForm = () => {
     if (imagePreview) {
       URL.revokeObjectURL(imagePreview);
@@ -185,39 +276,55 @@ const ProjectModal = ({
     setImagePreview("");
   };
 
-  // ----------------------------
-  // Close
-  // ----------------------------
+  // ==========================================================
+  // Close Dialog
+  // ==========================================================
 
+  // Resets the form before closing the dialog.
   const handleClose = () => {
     resetForm();
     onClose();
   };
 
-  // ----------------------------
-  // Submit
-  // ----------------------------
+  // ==========================================================
+  // Dialog Open State
+  // ==========================================================
 
-  const handleSubmit = (
-    e: FormEvent<HTMLFormElement>,
-  ) => {
+  // Handles closing caused by:
+  // - clicking outside the dialog
+  // - pressing Escape
+  // - clicking the built-in shadcn close button
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      handleClose();
+    }
+  };
+
+  // ==========================================================
+  // Submit Project
+  // ==========================================================
+
+  // Validates and sends the project data to the parent.
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
+    // Project image is required.
     if (!imageFile) {
       alert("لطفاً تصویر پروژه را انتخاب کنید.");
+
       return;
     }
 
+    // Send project data and image file.
     onSubmit?.(
       {
         ...form,
 
-        demoUrl:
-          form.demoUrl?.trim() || undefined,
+        demoUrl: form.demoUrl?.trim() || undefined,
 
-        githubUrl:
-          form.githubUrl?.trim() || undefined,
+        githubUrl: form.githubUrl?.trim() || undefined,
       },
+
       imageFile,
     );
 
@@ -225,101 +332,69 @@ const ProjectModal = ({
     onClose();
   };
 
-  // ----------------------------
-  // Common styles
-  // ----------------------------
-
-  const inputStyle = `
-    h-10
-    w-full
-    rounded-lg
-    border
-    border-slate-200
-    bg-slate-50
-    px-3
-    text-[13px]
-    text-slate-800
-    outline-none
-    transition
-    placeholder:text-slate-400
-    focus:border-blue-400
-    focus:bg-white
-    focus:ring-2
-    focus:ring-blue-500/10
-  `;
-
-  const labelStyle = `
-    mb-1.5
-    block
-    text-xs
-    font-semibold
-    text-slate-700
-  `;
+  // ==========================================================
+  // Render
+  // ==========================================================
 
   return (
-    <div
-      className="
-        fixed inset-0 z-50
-        flex
-        items-center
-        justify-center
-        bg-slate-950/45
-        px-4
-        py-4
-        backdrop-blur-[2px]
-      "
-      onMouseDown={handleClose}
-    >
-      {/* Modal */}
-      <div
-        onMouseDown={(e) =>
-          e.stopPropagation()
-        }
+    <Dialog open onOpenChange={handleOpenChange}>
+      <DialogContent
         dir="rtl"
         className="
-          relative
           max-h-[94vh]
-          w-full
-          max-w-2xl
           overflow-y-auto
+          border-slate-200
+          p-0
 
           [scrollbar-width:none]
           [-ms-overflow-style:none]
           [&::-webkit-scrollbar]:hidden
 
-          rounded-2xl
-          border
-          border-slate-200
-          bg-white
-          shadow-2xl
-          shadow-slate-950/20
+          sm:max-w-2xl
         "
       >
-        {/* ================= Header ================= */}
+        {/* ==================================================
+            Dialog Header
+        ================================================== */}
 
-        <div
+        <DialogHeader
           className="
-            sticky top-0 z-20
-            flex
-            items-center
-            justify-between
+            sticky
+            top-0
+            z-20
+
             border-b
             border-slate-100
-            bg-white/95
+
+            bg-background/95
+
             px-5
-            py-3.5
+            py-4
+
             backdrop-blur-xl
+
+            sm:text-right
           "
         >
-          <div className="flex items-center gap-2.5">
+          <div
+            className="
+              flex
+              items-center
+              gap-2.5
+            "
+          >
+            {/* Header icon */}
+
             <div
               className="
                 flex
-                h-9
-                w-9
+                size-9
+                shrink-0
                 items-center
                 justify-center
+
                 rounded-xl
+
                 bg-blue-50
                 text-blue-600
               "
@@ -327,125 +402,107 @@ const ProjectModal = ({
               <FolderKanban size={18} />
             </div>
 
+            {/* Header text */}
+
             <div>
-              <h2
+              <DialogTitle
                 className="
-                  text-[15px]
+                  text-sm
                   font-bold
                   text-slate-900
                 "
               >
                 تعریف پروژه جدید
-              </h2>
+              </DialogTitle>
 
-              <p
+              <DialogDescription
                 className="
-                  mt-0.5
+                  mt-1
                   text-[11px]
-                  text-slate-400
                 "
               >
                 اطلاعات پروژه را وارد کنید
-              </p>
+              </DialogDescription>
             </div>
           </div>
+        </DialogHeader>
 
-          <button
-            type="button"
-            onClick={handleClose}
-            className="
-              flex
-              h-8
-              w-8
-              items-center
-              justify-center
-              rounded-lg
-              text-slate-400
-              transition
-              hover:bg-slate-100
-              hover:text-slate-700
-            "
-          >
-            <X size={17} />
-          </button>
-        </div>
+        {/* ==================================================
+            Project Form
+        ================================================== */}
 
-        {/* ================= Form ================= */}
-
-        <form
-          onSubmit={handleSubmit}
-          className="
-            space-y-4
-            px-5
-            py-4
-          "
-        >
-          {/* Title + Slug */}
+        <form onSubmit={handleSubmit} className="space-y-4 px-5 pb-5">
+          {/* =================================================
+              Title + Slug
+          ================================================= */}
 
           <div
             className="
               grid
               grid-cols-1
               gap-3
+
               md:grid-cols-2
             "
           >
-            {/* Title */}
+            {/* Project Title */}
 
-            <div>
-              <label
-                htmlFor="title"
-                className={labelStyle}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="project-title" className="text-xs">
                 عنوان پروژه
-              </label>
+              </Label>
 
-              <input
-                id="title"
+              <Input
+                id="project-title"
                 name="title"
                 value={form.title}
                 onChange={handleChange}
                 required
                 placeholder="مثلاً وب‌سایت فروشگاهی"
-                className={inputStyle}
+                className="
+                  h-9
+                  bg-slate-50
+                  text-xs
+                "
               />
             </div>
 
-            {/* Slug */}
+            {/* Project Slug */}
 
-            <div>
-              <label
-                htmlFor="slug"
-                className={labelStyle}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="project-slug" className="text-xs">
                 Slug
-              </label>
+              </Label>
 
-              <input
-                id="slug"
+              <Input
+                id="project-slug"
                 name="slug"
                 value={form.slug}
                 onChange={handleChange}
                 required
-                placeholder="ecommerce-website"
                 dir="ltr"
-                className={`${inputStyle} text-left`}
+                placeholder="ecommerce-website"
+                className="
+                  h-9
+                  bg-slate-50
+                  text-left
+                  text-xs
+                "
               />
             </div>
           </div>
 
-          {/* ================= Description ================= */}
+          {/* =================================================
+              Description
+          ================================================= */}
 
-          <div>
-            <label
-              htmlFor="description"
-              className={labelStyle}
-            >
+          <div className="space-y-1.5">
+            <Label htmlFor="project-description" className="text-xs">
               توضیحات پروژه
-            </label>
+            </Label>
 
-            <textarea
-              id="description"
+            <Textarea
+              id="project-description"
               name="description"
               value={form.description}
               onChange={handleChange}
@@ -453,55 +510,48 @@ const ProjectModal = ({
               rows={3}
               placeholder="توضیح کوتاهی درباره پروژه، هدف آن و قابلیت‌های اصلی..."
               className="
-                w-full
+                min-h-24
                 resize-none
-                rounded-lg
-                border
-                border-slate-200
                 bg-slate-50
-                px-3
-                py-2.5
-                text-[13px]
+                text-xs
                 leading-6
-                text-slate-800
-                outline-none
-                transition
-                placeholder:text-slate-400
-                focus:border-blue-400
-                focus:bg-white
-                focus:ring-2
-                focus:ring-blue-500/10
               "
             />
           </div>
 
-          {/* ================= Image Picker ================= */}
+          {/* =================================================
+              Image Picker
+          ================================================= */}
 
-          <div>
-            <label
-              className={labelStyle}
-            >
-              تصویر پروژه
-            </label>
+          <div className="space-y-1.5">
+            <Label className="text-xs">تصویر پروژه</Label>
 
             {!imageFile ? (
+              // ----------------------------------------------
+              // No image selected
+              // ----------------------------------------------
+
               <label
                 htmlFor="project-image"
                 className="
                   group
+
                   flex
                   cursor-pointer
                   items-center
                   justify-between
                   gap-3
+
                   rounded-xl
                   border
                   border-dashed
-                  border-slate-300
-                  bg-slate-50
+
+                  bg-muted/40
+
                   px-4
                   py-3
-                  transition
+
+                  transition-colors
 
                   hover:border-blue-400
                   hover:bg-blue-50/40
@@ -517,27 +567,26 @@ const ProjectModal = ({
                   <div
                     className="
                       flex
-                      h-9
-                      w-9
+                      size-9
                       items-center
                       justify-center
+
                       rounded-lg
-                      bg-white
-                      text-slate-400
-                      shadow-sm
-                      transition
-                      group-hover:text-blue-600
+
+                      border
+                      bg-background
+
+                      text-muted-foreground
                     "
                   >
-                    <ImageIcon size={17} />
+                    <ImageIcon size={16} />
                   </div>
 
                   <div>
                     <p
                       className="
                         text-xs
-                        font-semibold
-                        text-slate-700
+                        font-medium
                       "
                     >
                       انتخاب تصویر پروژه
@@ -547,62 +596,69 @@ const ProjectModal = ({
                       className="
                         mt-0.5
                         text-[10px]
-                        text-slate-400
+                        text-muted-foreground
                       "
                     >
-                      PNG, JPG, JPEG, WEBP
+                      PNG, JPG, JPEG, WEBP — حداکثر 5MB
                     </p>
                   </div>
                 </div>
 
-                <div
+                <span
                   className="
                     flex
                     items-center
                     gap-1.5
-                    rounded-lg
-                    bg-white
-                    px-3
-                    py-2
+
+                    rounded-md
+                    border
+
+                    bg-background
+
+                    px-2.5
+                    py-1.5
+
                     text-[11px]
-                    font-semibold
+                    font-medium
+
                     text-blue-600
-                    shadow-sm
                   "
                 >
-                  <Upload size={14} />
-
+                  <Upload size={13} />
                   انتخاب فایل
-                </div>
+                </span>
+
+                {/* Hidden native file picker */}
 
                 <input
                   id="project-image"
                   type="file"
-                  accept="
-                    image/png,
-                    image/jpeg,
-                    image/jpg,
-                    image/webp
-                  "
+                  accept="image/png,image/jpeg,image/webp"
                   onChange={handleImageChange}
                   className="hidden"
                 />
               </label>
             ) : (
+              // ----------------------------------------------
+              // Selected image
+              // ----------------------------------------------
+
               <div
                 className="
                   flex
                   items-center
                   justify-between
                   gap-3
+
                   rounded-xl
                   border
-                  border-slate-200
-                  bg-slate-50
+
+                  bg-muted/30
+
                   p-2.5
                 "
               >
-                {/* Preview + file info */}
+                {/* Image information */}
 
                 <div
                   className="
@@ -612,16 +668,19 @@ const ProjectModal = ({
                     gap-3
                   "
                 >
+                  {/* Image preview */}
+
                   <div
                     className="
                       h-12
                       w-16
                       shrink-0
+
                       overflow-hidden
                       rounded-lg
+
                       border
-                      border-slate-200
-                      bg-white
+                      bg-background
                     "
                   >
                     <img
@@ -635,14 +694,16 @@ const ProjectModal = ({
                     />
                   </div>
 
+                  {/* File information */}
+
                   <div className="min-w-0">
                     <p
                       className="
                         max-w-[250px]
                         truncate
+
                         text-xs
-                        font-semibold
-                        text-slate-700
+                        font-medium
                       "
                     >
                       {imageFile.name}
@@ -652,18 +713,15 @@ const ProjectModal = ({
                       className="
                         mt-1
                         text-[10px]
-                        text-slate-400
+                        text-muted-foreground
                       "
                     >
-                      {(
-                        imageFile.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{" "}
-                      MB
+                      {(imageFile.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
                 </div>
+
+                {/* Image actions */}
 
                 <div
                   className="
@@ -672,17 +730,24 @@ const ProjectModal = ({
                     gap-1
                   "
                 >
+                  {/* Replace image */}
+
                   <label
                     htmlFor="project-image-replace"
                     className="
                       cursor-pointer
-                      rounded-lg
+
+                      rounded-md
+
                       px-2.5
-                      py-2
+                      py-1.5
+
                       text-[11px]
-                      font-semibold
+                      font-medium
                       text-blue-600
-                      transition
+
+                      transition-colors
+
                       hover:bg-blue-50
                     "
                   >
@@ -692,48 +757,42 @@ const ProjectModal = ({
                   <input
                     id="project-image-replace"
                     type="file"
-                    accept="
-                      image/png,
-                      image/jpeg,
-                      image/jpg,
-                      image/webp
-                    "
+                    accept="image/png,image/jpeg,image/webp"
                     onChange={handleImageChange}
                     className="hidden"
                   />
 
-                  <button
+                  {/* Remove image */}
+
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-sm"
                     onClick={removeImage}
                     className="
-                      flex
-                      h-8
-                      w-8
-                      items-center
-                      justify-center
-                      rounded-lg
-                      text-slate-400
-                      transition
+                      text-muted-foreground
+
                       hover:bg-red-50
-                      hover:text-red-500
+                      hover:text-red-600
                     "
                   >
                     <Trash2 size={15} />
-                  </button>
+
+                    <span className="sr-only">حذف تصویر</span>
+                  </Button>
                 </div>
               </div>
             )}
           </div>
 
-          {/* ================= Technologies ================= */}
+          {/* =================================================
+              Technologies
+          ================================================= */}
 
-          <div>
-            <label
-              htmlFor="technology"
-              className={labelStyle}
-            >
+          <div className="space-y-1.5">
+            <Label htmlFor="technology" className="text-xs">
               تکنولوژی‌های استفاده شده
-            </label>
+            </Label>
 
             <div
               className="
@@ -742,144 +801,128 @@ const ProjectModal = ({
                 gap-2
               "
             >
-              <input
+              <Input
                 id="technology"
                 value={technology}
-                onChange={(e) =>
-                  setTechnology(
-                    e.target.value,
-                  )
-                }
-                onKeyDown={
-                  handleTechnologyKeyDown
-                }
+                onChange={(e) => setTechnology(e.target.value)}
+                onKeyDown={handleTechnologyKeyDown}
                 placeholder="مثلاً Next.js"
-                className={inputStyle}
+                className="
+                  h-9
+                  bg-slate-50
+                  text-xs
+                "
               />
 
-              <button
+              <Button
                 type="button"
+                size="sm"
                 onClick={addTechnology}
                 className="
-                  flex
-                  h-10
+                  h-9
                   shrink-0
-                  items-center
-                  justify-center
                   gap-1.5
-                  rounded-lg
-                  bg-slate-900
-                  px-3.5
-                  text-[11px]
-                  font-semibold
-                  text-white
-                  transition
-                  hover:bg-slate-800
                 "
               >
                 <Plus size={14} />
-
                 افزودن
-              </button>
+              </Button>
             </div>
+
+            {/* Selected technology badges */}
 
             {form.technologies.length > 0 && (
               <div
                 className="
-                  mt-2
                   flex
                   flex-wrap
                   gap-1.5
+                  pt-1
                 "
               >
-                {form.technologies.map(
-                  (tech) => (
-                    <div
-                      key={tech}
-                      className="
-                        flex
-                        items-center
-                        gap-1.5
+                {form.technologies.map((tech) => (
+                  <Badge
+                    key={tech}
+                    variant="secondary"
+                    className="
+                        gap-1
                         rounded-full
-                        border
-                        border-blue-100
-                        bg-blue-50
                         px-2.5
                         py-1
                         text-[11px]
-                        font-medium
-                        text-blue-700
                       "
-                    >
-                      {tech}
+                  >
+                    {tech}
 
-                      <button
-                        type="button"
-                        onClick={() =>
-                          removeTechnology(
-                            tech,
-                          )
-                        }
-                        className="
-                          flex
-                          items-center
-                          justify-center
+                    <button
+                      type="button"
+                      onClick={() => removeTechnology(tech)}
+                      className="
                           rounded-full
-                          hover:bg-blue-100
+                          p-0.5
+
+                          text-muted-foreground
+
+                          hover:bg-muted
+                          hover:text-foreground
                         "
-                      >
-                        <X size={11} />
-                      </button>
-                    </div>
-                  ),
-                )}
+                    >
+                      <X size={10} />
+
+                      <span className="sr-only">حذف {tech}</span>
+                    </button>
+                  </Badge>
+                ))}
               </div>
             )}
           </div>
 
-          {/* ================= URLs ================= */}
+          {/* =================================================
+              Demo + GitHub URLs
+          ================================================= */}
 
           <div
             className="
               grid
               grid-cols-1
               gap-3
+
               md:grid-cols-2
             "
           >
-            {/* Demo */}
+            {/* Demo URL */}
 
-            <div>
-              <label
-                htmlFor="demoUrl"
-                className={labelStyle}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="demoUrl" className="text-xs">
                 لینک دمو
-
                 <span
                   className="
                     mr-1
                     font-normal
-                    text-slate-400
+                    text-muted-foreground
                   "
                 >
                   اختیاری
                 </span>
-              </label>
+              </Label>
 
               <div className="relative">
                 <Globe
-                  size={15}
+                  size={14}
                   className="
+                    pointer-events-none
+
                     absolute
                     left-3
                     top-1/2
+
                     -translate-y-1/2
-                    text-slate-400
+
+                    text-muted-foreground
                   "
                 />
 
-                <input
+                <Input
                   id="demoUrl"
                   name="demoUrl"
                   type="url"
@@ -887,48 +930,50 @@ const ProjectModal = ({
                   onChange={handleChange}
                   placeholder="https://example.com"
                   dir="ltr"
-                  className={`
-                    ${inputStyle}
+                  className="
+                    h-9
+                    bg-slate-50
                     pl-9
                     text-left
-                  `}
+                    text-xs
+                  "
                 />
               </div>
             </div>
 
-            {/* Github */}
+            {/* GitHub URL */}
 
-            <div>
-              <label
-                htmlFor="githubUrl"
-                className={labelStyle}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="githubUrl" className="text-xs">
                 لینک GitHub
-
                 <span
                   className="
                     mr-1
                     font-normal
-                    text-slate-400
+                    text-muted-foreground
                   "
                 >
                   اختیاری
                 </span>
-              </label>
+              </Label>
 
               <div className="relative">
                 <FaGithub
-                  size={15}
+                  size={14}
                   className="
+                    pointer-events-none
+
                     absolute
                     left-3
                     top-1/2
+
                     -translate-y-1/2
-                    text-slate-400
+
+                    text-muted-foreground
                   "
                 />
 
-                <input
+                <Input
                   id="githubUrl"
                   name="githubUrl"
                   type="url"
@@ -936,27 +981,34 @@ const ProjectModal = ({
                   onChange={handleChange}
                   placeholder="https://github.com/..."
                   dir="ltr"
-                  className={`
-                    ${inputStyle}
+                  className="
+                    h-9
+                    bg-slate-50
                     pl-9
                     text-left
-                  `}
+                    text-xs
+                  "
                 />
               </div>
             </div>
           </div>
 
-          {/* ================= Featured ================= */}
+          {/* =================================================
+              Featured Project
+          ================================================= */}
 
           <div
             className="
               flex
               items-center
               justify-between
+              gap-4
+
               rounded-xl
               border
-              border-slate-200
-              bg-slate-50
+
+              bg-muted/30
+
               px-3.5
               py-2.5
             "
@@ -971,11 +1023,12 @@ const ProjectModal = ({
               <div
                 className="
                   flex
-                  h-8
-                  w-8
+                  size-8
                   items-center
                   justify-center
+
                   rounded-lg
+
                   bg-amber-50
                   text-amber-500
                 "
@@ -984,21 +1037,21 @@ const ProjectModal = ({
               </div>
 
               <div>
-                <p
+                <Label
+                  htmlFor="featured"
                   className="
+                    cursor-pointer
                     text-xs
-                    font-semibold
-                    text-slate-800
                   "
                 >
                   پروژه ویژه
-                </p>
+                </Label>
 
                 <p
                   className="
                     mt-0.5
                     text-[10px]
-                    text-slate-400
+                    text-muted-foreground
                   "
                 >
                   نمایش در بخش پروژه‌های منتخب
@@ -1006,111 +1059,50 @@ const ProjectModal = ({
               </div>
             </div>
 
-            {/* Switch */}
+            {/* shadcn Switch */}
 
-            <button
-              type="button"
-              role="switch"
-              aria-checked={form.featured}
-              onClick={() =>
-                setForm((prev) => ({
-                  ...prev,
-                  featured:
-                    !prev.featured,
-                }))
-              }
-              className={`
-                relative
-                h-6
-                w-11
-                rounded-full
-                transition-colors
-                duration-200
-
-                ${
-                  form.featured
-                    ? "bg-blue-600"
-                    : "bg-slate-300"
-                }
-              `}
-            >
-              <span
-                className={`
-                  absolute
-                  top-1
-                  h-4
-                  w-4
-                  rounded-full
-                  bg-white
-                  shadow-sm
-                  transition-all
-                  duration-200
-
-                  ${
-                    form.featured
-                      ? "right-6"
-                      : "right-1"
-                  }
-                `}
-              />
-            </button>
+            <Switch
+              id="featured"
+              checked={form.featured}
+              onCheckedChange={handleFeaturedChange}
+            />
           </div>
 
-          {/* ================= Footer ================= */}
+          {/* =================================================
+              Dialog Footer
+          ================================================= */}
 
-          <div
+          <DialogFooter
             className="
-              flex
-              items-center
-              justify-end
               gap-2
+
               border-t
-              border-slate-100
-              pt-3
+              pt-4
+
+              sm:flex-row-reverse
+              sm:justify-start
             "
           >
-            <button
+            {/* Submit project */}
+
+            <Button type="submit" size="sm" className="min-w-24">
+              ایجاد پروژه
+            </Button>
+
+            {/* Cancel */}
+
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleClose}
-              className="
-                h-9
-                rounded-lg
-                border
-                border-slate-200
-                px-4
-                text-[12px]
-                font-semibold
-                text-slate-600
-                transition
-                hover:bg-slate-50
-                hover:text-slate-900
-              "
             >
               انصراف
-            </button>
-
-            <button
-              type="submit"
-              className="
-                h-9
-                rounded-lg
-                bg-blue-600
-                px-5
-                text-[12px]
-                font-semibold
-                text-white
-                shadow-sm
-                transition
-                hover:bg-blue-700
-                active:scale-[0.98]
-              "
-            >
-              ایجاد پروژه
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

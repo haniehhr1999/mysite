@@ -13,11 +13,14 @@ import {
   useState,
 } from "react";
 
+// Tiptap
 import { EditorContent, useEditor } from "@tiptap/react";
+
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
 import Placeholder from "@tiptap/extension-placeholder";
 
+// Icons
 import {
   Bold,
   Code2,
@@ -30,7 +33,6 @@ import {
   Link2,
   List,
   ListOrdered,
-  Plus,
   Quote,
   Redo2,
   Send,
@@ -38,14 +40,28 @@ import {
   Trash2,
   Undo2,
   Upload,
-  X,
 } from "lucide-react";
+
+// shadcn/ui
+import { Button } from "@/components/ui/button";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 // ============================================================
 // Types
 // ============================================================
 
-// Data structure that will be sent when the blog form is submitted.
+// Blog data returned after form submission.
 export interface BlogFormData {
   title: string;
   slug: string;
@@ -59,13 +75,10 @@ export interface BlogFormData {
 interface BlogModalProps {
   onClose: () => void;
 
-  onSubmit?: (
-    data: BlogFormData,
-    coverImage: File | null,
-  ) => void;
+  onSubmit?: (data: BlogFormData, coverImage: File | null) => void;
 }
 
-// Props used by each toolbar button.
+// Props used by reusable editor toolbar buttons.
 interface ToolbarButtonProps {
   children: ReactNode;
   onClick: () => void;
@@ -78,7 +91,7 @@ interface ToolbarButtonProps {
 // Initial Form State
 // ============================================================
 
-// Initial values used when the modal is opened or reset.
+// Default blog values.
 const initialForm: BlogFormData = {
   title: "",
   slug: "",
@@ -89,10 +102,10 @@ const initialForm: BlogFormData = {
 };
 
 // ============================================================
-// Reusable Toolbar Button
+// Reusable Tiptap Toolbar Button
 // ============================================================
 
-// A small reusable button used inside the Tiptap toolbar.
+// Uses the shadcn Button instead of a custom native button.
 const ToolbarButton = ({
   children,
   onClick,
@@ -101,33 +114,23 @@ const ToolbarButton = ({
   title,
 }: ToolbarButtonProps) => {
   return (
-    <button
+    <Button
       type="button"
       title={title}
+      aria-pressed={active}
+      variant={active ? "secondary" : "ghost"}
+      size="icon-sm"
       disabled={disabled}
       onClick={onClick}
-      className={`
-        flex
-        h-8
-        w-8
+      className="
         shrink-0
-        items-center
-        justify-center
-        rounded-md
-        transition
+        text-muted-foreground
 
-        ${
-          active
-            ? "bg-blue-100 text-blue-700"
-            : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-        }
-
-        disabled:pointer-events-none
-        disabled:opacity-30
-      `}
+        aria-pressed:text-blue-700
+      "
     >
       {children}
-    </button>
+    </Button>
   );
 };
 
@@ -135,7 +138,7 @@ const ToolbarButton = ({
 // Toolbar Separator
 // ============================================================
 
-// A visual separator used between toolbar button groups.
+// Separates toolbar command groups visually.
 const ToolbarSeparator = () => {
   return (
     <div
@@ -144,50 +147,43 @@ const ToolbarSeparator = () => {
         h-5
         w-px
         shrink-0
-        bg-slate-200
+        bg-border
       "
     />
   );
 };
 
 // ============================================================
-// Blog Modal Component
+// Blog Modal
 // ============================================================
 
-const BlogModal = ({
-  onClose,
-  onSubmit,
-}: BlogModalProps) => {
+const BlogModal = ({ onClose, onSubmit }: BlogModalProps) => {
   // ==========================================================
   // Form State
   // ==========================================================
 
-  // Stores normal blog fields such as title, slug and category.
-  const [form, setForm] =
-    useState<BlogFormData>(initialForm);
+  // Stores title, slug, category, reading time and editor HTML.
+  const [form, setForm] = useState<BlogFormData>(initialForm);
 
-  // Stores the selected cover image file.
-  const [coverImage, setCoverImage] =
-    useState<File | null>(null);
+  // Stores the actual selected cover file.
+  const [coverImage, setCoverImage] = useState<File | null>(null);
 
-  // Stores a temporary browser URL used to preview the cover image.
-  const [coverPreview, setCoverPreview] =
-    useState("");
+  // Stores a temporary URL for displaying the cover preview.
+  const [coverPreview, setCoverPreview] = useState("");
 
-  // Reference used to open the hidden image input inside the editor.
-  const editorImageInputRef =
-    useRef<HTMLInputElement>(null);
+  // Reference to the hidden image picker used by Tiptap.
+  const editorImageInputRef = useRef<HTMLInputElement>(null);
 
   // ==========================================================
   // Tiptap Editor
   // ==========================================================
 
-  // Initializes the Tiptap editor.
+  // Initializes Tiptap.
   const editor = useEditor({
     extensions: [
-      // StarterKit provides common editor features such as
-      // bold, italic, strike, headings, lists, blockquote,
-      // code block, undo, redo and link support.
+      // Provides basic editor features such as:
+      // bold, italic, headings, lists, code blocks,
+      // blockquotes, history and links.
       StarterKit.configure({
         heading: {
           levels: [1, 2, 3],
@@ -200,42 +196,39 @@ const BlogModal = ({
         },
       }),
 
-      // Enables images inside the article content.
+      // Enables images inside article content.
       Image.configure({
         inline: false,
 
-        // Base64 is enabled only for the current frontend implementation.
-        // In production, images should normally be uploaded to a server/CDN.
+        // This is currently used for frontend development.
+        // In production, editor images should normally
+        // be uploaded to your backend or CDN.
         allowBase64: true,
       }),
 
-      // Displays placeholder text when the editor is empty.
+      // Adds placeholder text to an empty editor.
       Placeholder.configure({
-        placeholder:
-          "متن مقاله را اینجا بنویسید...",
+        placeholder: "متن مقاله را اینجا بنویسید...",
       }),
     ],
 
-    // Initial editor content.
+    // Initial editor value.
     content: "",
 
-    // Prevents SSR / hydration problems in Next.js App Router.
+    // Required for safe usage with Next.js SSR / App Router.
     immediatelyRender: false,
 
-    // DOM attributes applied to the ProseMirror editor element.
+    // Adds simple attributes to the ProseMirror root.
     editorProps: {
       attributes: {
         dir: "rtl",
 
-        // IMPORTANT:
-        // Only one simple CSS class is used here.
-        // This avoids the DOMTokenList error caused by passing
-        // multiline class strings directly to Tiptap.
+        // Keep this as one simple CSS token.
         class: "blog-editor",
       },
     },
 
-    // Runs every time the editor content changes.
+    // Synchronizes Tiptap HTML with React form state.
     onUpdate: ({ editor }) => {
       setForm((prev) => ({
         ...prev,
@@ -245,45 +238,24 @@ const BlogModal = ({
   });
 
   // ==========================================================
-  // Lock Background Scroll
+  // Preview URL Cleanup
   // ==========================================================
 
-  // Prevents the page behind the modal from scrolling.
-  useEffect(() => {
-    const previousOverflow =
-      document.body.style.overflow;
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow =
-        previousOverflow;
-    };
-  }, []);
-
-  // ==========================================================
-  // Cover Preview Cleanup
-  // ==========================================================
-
-  // Releases old blob URLs to avoid unnecessary memory usage.
+  // Releases the browser blob URL when needed.
   useEffect(() => {
     return () => {
       if (coverPreview) {
-        URL.revokeObjectURL(
-          coverPreview,
-        );
+        URL.revokeObjectURL(coverPreview);
       }
     };
   }, [coverPreview]);
 
   // ==========================================================
-  // Normal Input Handler
+  // Normal Inputs
   // ==========================================================
 
-  // Updates title, slug, category and reading time fields.
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement>,
-  ) => {
+  // Updates title, slug, category and reading time.
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
     setForm((prev) => ({
@@ -293,74 +265,62 @@ const BlogModal = ({
   };
 
   // ==========================================================
-  // Cover Image Handler
+  // Cover Image
   // ==========================================================
 
-  // Handles selecting the main blog cover image.
-  const handleCoverImageChange = (
-    e: ChangeEvent<HTMLInputElement>,
-  ) => {
+  // Handles the main blog cover image.
+  const handleCoverImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
-    // Stop when no file has been selected.
+    // Stop when no file is selected.
     if (!file) return;
 
-    // Reject non-image files.
+    // Only allow image files.
     if (!file.type.startsWith("image/")) {
-      alert(
-        "لطفاً یک فایل تصویری انتخاب کنید.",
-      );
+      alert("لطفاً یک فایل تصویری انتخاب کنید.");
 
       return;
     }
 
-    // Reject very large images.
+    // Limit cover size to 5MB.
     if (file.size > 5 * 1024 * 1024) {
-      alert(
-        "حجم تصویر نباید بیشتر از 5 مگابایت باشد.",
-      );
+      alert("حجم تصویر نباید بیشتر از 5 مگابایت باشد.");
 
       return;
     }
 
-    // Remove the previous temporary preview URL.
+    // Release old preview URL.
     if (coverPreview) {
-      URL.revokeObjectURL(
-        coverPreview,
-      );
+      URL.revokeObjectURL(coverPreview);
     }
 
-    // Create a temporary browser URL for image preview.
-    const preview =
-      URL.createObjectURL(file);
+    // Create a new browser preview URL.
+    const preview = URL.createObjectURL(file);
 
-    // Save the actual File object.
     setCoverImage(file);
-
-    // Save preview URL.
     setCoverPreview(preview);
 
-    // Save only the file name in the form for now.
+    // Store the selected filename.
     setForm((prev) => ({
       ...prev,
       image: file.name,
     }));
+
+    // Reset native picker value.
+    e.target.value = "";
   };
 
   // ==========================================================
-  // Remove Cover Image
+  // Remove Cover
   // ==========================================================
 
-  // Removes the currently selected cover image.
+  // Removes the current blog cover.
   const removeCoverImage = () => {
     if (coverPreview) {
-      URL.revokeObjectURL(
-        coverPreview,
-      );
+      URL.revokeObjectURL(coverPreview);
     }
 
     setCoverImage(null);
-
     setCoverPreview("");
 
     setForm((prev) => ({
@@ -370,40 +330,33 @@ const BlogModal = ({
   };
 
   // ==========================================================
-  // Editor Image Handler
+  // Editor Image
   // ==========================================================
 
-  // Inserts an image directly inside the article editor.
-  const handleEditorImageChange = (
-    e: ChangeEvent<HTMLInputElement>,
-  ) => {
+  // Inserts a selected image directly into Tiptap.
+  const handleEditorImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
 
-    // Editor and file must both exist.
+    // Both the file and editor are required.
     if (!file || !editor) return;
 
-    // Reject non-image files.
+    // Validate file type.
     if (!file.type.startsWith("image/")) {
-      alert(
-        "لطفاً یک فایل تصویری انتخاب کنید.",
-      );
+      alert("لطفاً یک فایل تصویری انتخاب کنید.");
 
       return;
     }
 
-    // Reject very large images.
+    // Validate file size.
     if (file.size > 5 * 1024 * 1024) {
-      alert(
-        "حجم تصویر نباید بیشتر از 5 مگابایت باشد.",
-      );
+      alert("حجم تصویر نباید بیشتر از 5 مگابایت باشد.");
 
       return;
     }
 
-    // FileReader converts the selected image to Base64.
+    // Convert the file to Base64 for the current frontend-only flow.
     const reader = new FileReader();
 
-    // Runs after the file has been converted.
     reader.onload = () => {
       const src = reader.result;
 
@@ -411,7 +364,7 @@ const BlogModal = ({
         return;
       }
 
-      // Inserts the image into the current editor cursor position.
+      // Insert the image at the current editor position.
       editor
         .chain()
         .focus()
@@ -422,48 +375,40 @@ const BlogModal = ({
         .run();
     };
 
-    // Starts reading the image as Base64.
     reader.readAsDataURL(file);
 
-    // Resets the file input so the same image can be selected again.
+    // Allow selecting the same file again later.
     e.target.value = "";
   };
 
   // ==========================================================
-  // Link Handler
+  // Link
   // ==========================================================
 
-  // Adds, updates or removes a hyperlink from selected text.
+  // Adds, edits or removes a link from selected editor text.
   const handleLink = () => {
     if (!editor) return;
 
-    // Gets the current link URL when the selected text already has a link.
-    const previousUrl =
-      editor.getAttributes("link")
-        .href as string | undefined;
+    // Read the current selected link when available.
+    const previousUrl = editor.getAttributes("link").href as string | undefined;
 
-    // Opens a simple browser prompt to get the URL.
+    // Ask the user for a URL.
     const url = window.prompt(
       "آدرس لینک را وارد کنید:",
       previousUrl ?? "https://",
     );
 
-    // User clicked Cancel.
+    // User cancelled the prompt.
     if (url === null) return;
 
-    // Empty input means remove the current link.
+    // Empty input removes the current link.
     if (url.trim() === "") {
-      editor
-        .chain()
-        .focus()
-        .extendMarkRange("link")
-        .unsetLink()
-        .run();
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
 
       return;
     }
 
-    // Adds or updates the link on the selected text.
+    // Add or update the link.
     editor
       .chain()
       .focus()
@@ -479,204 +424,126 @@ const BlogModal = ({
   // Reset Form
   // ==========================================================
 
-  // Clears all fields, images and editor content.
+  // Clears the entire blog form.
   const resetForm = () => {
     if (coverPreview) {
-      URL.revokeObjectURL(
-        coverPreview,
-      );
+      URL.revokeObjectURL(coverPreview);
     }
 
     setForm(initialForm);
-
     setCoverImage(null);
-
     setCoverPreview("");
 
+    // Clear Tiptap content.
     editor?.commands.clearContent();
   };
 
   // ==========================================================
-  // Close Modal
+  // Close Dialog
   // ==========================================================
 
-  // Resets the form and closes the modal.
+  // Resets everything before closing.
   const handleClose = () => {
     resetForm();
-
     onClose();
+  };
+
+  // ==========================================================
+  // Dialog State
+  // ==========================================================
+
+  // Receives close events from shadcn Dialog.
+  // This includes Escape, backdrop click and the close button.
+  const handleOpenChange = (open: boolean) => {
+    if (!open) {
+      handleClose();
+    }
   };
 
   // ==========================================================
   // Submit Blog
   // ==========================================================
 
-  // Validates the form and returns the final blog data.
-  const handleSubmit = (
-    e: FormEvent<HTMLFormElement>,
-  ) => {
+  // Validates and sends the final blog data.
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    // Stop when the editor is not ready.
+    // Editor must be initialized.
     if (!editor) return;
 
-    // Prevent publishing an empty article.
+    // Article content cannot be empty.
     if (editor.isEmpty) {
-      alert(
-        "لطفاً متن مقاله را وارد کنید.",
-      );
+      alert("لطفاً متن مقاله را وارد کنید.");
 
       return;
     }
 
-    // Require a cover image.
+    // Main cover image is required.
     if (!coverImage) {
-      alert(
-        "لطفاً تصویر اصلی مقاله را انتخاب کنید.",
-      );
+      alert("لطفاً تصویر اصلی مقاله را انتخاب کنید.");
 
       return;
     }
 
-    // Build the final blog object.
+    // Create final blog data.
     const blogData: BlogFormData = {
       ...form,
 
-      // Always get the latest HTML directly from Tiptap.
+      // Always read the latest HTML from Tiptap.
       content: editor.getHTML(),
     };
 
-    // Send the blog data and actual cover file to the parent component.
-    onSubmit?.(
-      blogData,
-      coverImage,
-    );
+    // Send blog data and cover file to the parent.
+    onSubmit?.(blogData, coverImage);
 
-    // Clear everything after successful submission.
     resetForm();
-
-    // Close the modal.
     onClose();
   };
-
-  // ==========================================================
-  // Shared Tailwind Styles
-  // ==========================================================
-
-  // Shared style used by all normal text inputs.
-  const inputClass = `
-    h-10
-    w-full
-    rounded-lg
-    border
-    border-slate-200
-    bg-slate-50
-    px-3
-    text-[13px]
-    text-slate-800
-    outline-none
-    transition
-
-    placeholder:text-slate-400
-
-    focus:border-blue-400
-    focus:bg-white
-    focus:ring-2
-    focus:ring-blue-500/10
-  `;
-
-  // Shared style used by all field labels.
-  const labelClass = `
-    mb-1.5
-    block
-    text-xs
-    font-semibold
-    text-slate-700
-  `;
 
   // ==========================================================
   // Render
   // ==========================================================
 
   return (
-    <div
-      // Clicking on the dark backdrop closes the modal.
-      onMouseDown={handleClose}
-      className="
-        fixed
-        inset-0
-        z-50
-
-        flex
-        items-center
-        justify-center
-
-        bg-slate-950/45
-        px-4
-        py-4
-
-        backdrop-blur-[2px]
-      "
-    >
-      {/* ====================================================
-          Modal Container
-      ==================================================== */}
-
-      <div
+    <Dialog open onOpenChange={handleOpenChange}>
+      <DialogContent
         dir="rtl"
-        // Prevents clicks inside the modal from closing it.
-        onMouseDown={(e) =>
-          e.stopPropagation()
-        }
         className="
-          relative
-
           max-h-[95vh]
-          w-full
-          max-w-5xl
 
           overflow-y-auto
+
+          p-0
 
           [scrollbar-width:none]
           [-ms-overflow-style:none]
           [&::-webkit-scrollbar]:hidden
 
-          rounded-2xl
-          border
-          border-slate-200
-          bg-white
-
-          shadow-2xl
-          shadow-slate-950/20
+          sm:max-w-5xl
         "
       >
         {/* ==================================================
-            Header
+            Dialog Header
         ================================================== */}
 
-        <div
+        <DialogHeader
           className="
             sticky
             top-0
             z-30
 
-            flex
-            items-center
-            justify-between
-
             border-b
-            border-slate-100
 
-            bg-white/95
+            bg-background/95
 
             px-5
-            py-3.5
+            py-4
 
             backdrop-blur-xl
+
+            sm:text-right
           "
         >
-          {/* Header title */}
-
           <div
             className="
               flex
@@ -684,11 +551,13 @@ const BlogModal = ({
               gap-2.5
             "
           >
+            {/* Header icon */}
+
             <div
               className="
                 flex
-                h-9
-                w-9
+                size-9
+                shrink-0
                 items-center
                 justify-center
 
@@ -701,67 +570,35 @@ const BlogModal = ({
               <FileText size={18} />
             </div>
 
+            {/* Header text */}
+
             <div>
-              <h2
+              <DialogTitle
                 className="
-                  text-[15px]
+                  text-sm
                   font-bold
-                  text-slate-900
                 "
               >
                 افزودن مقاله جدید
-              </h2>
+              </DialogTitle>
 
-              <p
+              <DialogDescription
                 className="
-                  mt-0.5
+                  mt-1
                   text-[11px]
-                  text-slate-400
                 "
               >
                 اطلاعات و محتوای مقاله را وارد کنید
-              </p>
+              </DialogDescription>
             </div>
           </div>
-
-          {/* Close button */}
-
-          <button
-            type="button"
-            onClick={handleClose}
-            className="
-              flex
-              h-8
-              w-8
-              items-center
-              justify-center
-
-              rounded-lg
-
-              text-slate-400
-
-              transition
-
-              hover:bg-slate-100
-              hover:text-slate-700
-            "
-          >
-            <X size={17} />
-          </button>
-        </div>
+        </DialogHeader>
 
         {/* ==================================================
-            Form
+            Blog Form
         ================================================== */}
 
-        <form
-          onSubmit={handleSubmit}
-          className="
-            space-y-4
-            px-5
-            py-4
-          "
-        >
+        <form onSubmit={handleSubmit} className="space-y-4 px-5 pb-5">
           {/* =================================================
               Title + Slug
           ================================================= */}
@@ -777,47 +614,47 @@ const BlogModal = ({
           >
             {/* Blog title */}
 
-            <div>
-              <label
-                htmlFor="title"
-                className={labelClass}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="blog-title" className="text-xs">
                 عنوان مقاله
-              </label>
+              </Label>
 
-              <input
-                id="title"
+              <Input
+                id="blog-title"
                 name="title"
                 value={form.title}
                 onChange={handleChange}
                 required
                 placeholder="مثلاً آموزش Next.js از صفر"
-                className={inputClass}
+                className="
+                  h-9
+                  bg-slate-50
+                  text-xs
+                "
               />
             </div>
 
             {/* Blog slug */}
 
-            <div>
-              <label
-                htmlFor="slug"
-                className={labelClass}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="blog-slug" className="text-xs">
                 Slug
-              </label>
+              </Label>
 
-              <input
-                id="slug"
+              <Input
+                id="blog-slug"
                 name="slug"
                 value={form.slug}
                 onChange={handleChange}
                 required
                 dir="ltr"
                 placeholder="learn-nextjs"
-                className={`
-                  ${inputClass}
+                className="
+                  h-9
+                  bg-slate-50
                   text-left
-                `}
+                  text-xs
+                "
               />
             </div>
           </div>
@@ -837,60 +674,60 @@ const BlogModal = ({
           >
             {/* Category */}
 
-            <div>
-              <label
-                htmlFor="category"
-                className={labelClass}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="blog-category" className="text-xs">
                 دسته‌بندی
-              </label>
+              </Label>
 
-              <input
-                id="category"
+              <Input
+                id="blog-category"
                 name="category"
                 value={form.category}
                 onChange={handleChange}
                 required
                 placeholder="مثلاً Next.js"
-                className={inputClass}
+                className="
+                  h-9
+                  bg-slate-50
+                  text-xs
+                "
               />
             </div>
 
             {/* Reading time */}
 
-            <div>
-              <label
-                htmlFor="readingTime"
-                className={labelClass}
-              >
+            <div className="space-y-1.5">
+              <Label htmlFor="readingTime" className="text-xs">
                 زمان مطالعه
-              </label>
+              </Label>
 
-              <input
+              <Input
                 id="readingTime"
                 name="readingTime"
                 value={form.readingTime}
                 onChange={handleChange}
                 required
                 placeholder="مثلاً 8 دقیقه"
-                className={inputClass}
+                className="
+                  h-9
+                  bg-slate-50
+                  text-xs
+                "
               />
             </div>
           </div>
 
           {/* =================================================
-              Cover Image Picker
+              Cover Image
           ================================================= */}
 
-          <div>
-            <label className={labelClass}>
-              تصویر اصلی مقاله
-            </label>
+          <div className="space-y-1.5">
+            <Label className="text-xs">تصویر اصلی مقاله</Label>
 
             {!coverImage ? (
-              // ------------------------------------------------
-              // Empty cover image state
-              // ------------------------------------------------
+              // ----------------------------------------------
+              // Empty cover state
+              // ----------------------------------------------
 
               <label
                 htmlFor="blog-cover"
@@ -906,14 +743,13 @@ const BlogModal = ({
                   rounded-xl
                   border
                   border-dashed
-                  border-slate-300
 
-                  bg-slate-50
+                  bg-muted/40
 
                   px-4
                   py-3
 
-                  transition
+                  transition-colors
 
                   hover:border-blue-400
                   hover:bg-blue-50/40
@@ -929,34 +765,26 @@ const BlogModal = ({
                   <div
                     className="
                       flex
-                      h-9
-                      w-9
+                      size-9
                       items-center
                       justify-center
 
                       rounded-lg
+                      border
 
-                      bg-white
-                      text-slate-400
+                      bg-background
 
-                      shadow-sm
-
-                      transition
-
-                      group-hover:text-blue-600
+                      text-muted-foreground
                     "
                   >
-                    <ImageIcon
-                      size={17}
-                    />
+                    <ImageIcon size={16} />
                   </div>
 
                   <div>
                     <p
                       className="
                         text-xs
-                        font-semibold
-                        text-slate-700
+                        font-medium
                       "
                     >
                       تصویر اصلی مقاله
@@ -965,57 +793,51 @@ const BlogModal = ({
                     <p
                       className="
                         mt-0.5
+
                         text-[10px]
-                        text-slate-400
+                        text-muted-foreground
                       "
                     >
-                      PNG, JPG, JPEG,
-                      WEBP — Max 5MB
+                      PNG, JPG, JPEG, WEBP — حداکثر 5MB
                     </p>
                   </div>
                 </div>
 
-                <div
+                <span
                   className="
                     flex
                     items-center
                     gap-1.5
 
-                    rounded-lg
+                    rounded-md
+                    border
 
-                    bg-white
+                    bg-background
 
-                    px-3
-                    py-2
+                    px-2.5
+                    py-1.5
 
                     text-[11px]
-                    font-semibold
+                    font-medium
                     text-blue-600
-
-                    shadow-sm
                   "
                 >
-                  <Upload size={14} />
-
+                  <Upload size={13} />
                   انتخاب فایل
-                </div>
-
-                {/* Hidden real file input */}
+                </span>
 
                 <input
                   id="blog-cover"
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
-                  onChange={
-                    handleCoverImageChange
-                  }
+                  onChange={handleCoverImageChange}
                   className="hidden"
                 />
               </label>
             ) : (
-              // ------------------------------------------------
-              // Selected cover image state
-              // ------------------------------------------------
+              // ----------------------------------------------
+              // Selected cover
+              // ----------------------------------------------
 
               <div
                 className="
@@ -1025,16 +847,14 @@ const BlogModal = ({
                   gap-3
 
                   rounded-xl
-
                   border
-                  border-slate-200
 
-                  bg-slate-50
+                  bg-muted/30
 
                   p-2.5
                 "
               >
-                {/* Image preview and file information */}
+                {/* Preview information */}
 
                 <div
                   className="
@@ -1044,6 +864,8 @@ const BlogModal = ({
                     gap-3
                   "
                 >
+                  {/* Preview image */}
+
                   <div
                     className="
                       h-14
@@ -1054,9 +876,7 @@ const BlogModal = ({
                       rounded-lg
 
                       border
-                      border-slate-200
-
-                      bg-white
+                      bg-background
                     "
                   >
                     <img
@@ -1070,6 +890,8 @@ const BlogModal = ({
                     />
                   </div>
 
+                  {/* File details */}
+
                   <div className="min-w-0">
                     <p
                       className="
@@ -1077,8 +899,7 @@ const BlogModal = ({
                         truncate
 
                         text-xs
-                        font-semibold
-                        text-slate-700
+                        font-medium
                       "
                     >
                       {coverImage.name}
@@ -1087,44 +908,34 @@ const BlogModal = ({
                     <p
                       className="
                         mt-1
+
                         text-[10px]
-                        text-slate-400
+                        text-muted-foreground
                       "
                     >
-                      {(
-                        coverImage.size /
-                        1024 /
-                        1024
-                      ).toFixed(2)}{" "}
-                      MB
+                      {(coverImage.size / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
                 </div>
 
-                {/* Remove cover image button */}
+                {/* Delete cover */}
 
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-sm"
                   onClick={removeCoverImage}
                   className="
-                    flex
-                    h-8
-                    w-8
-                    items-center
-                    justify-center
-
-                    rounded-lg
-
-                    text-slate-400
-
-                    transition
+                    text-muted-foreground
 
                     hover:bg-red-50
-                    hover:text-red-500
+                    hover:text-red-600
                   "
                 >
                   <Trash2 size={15} />
-                </button>
+
+                  <span className="sr-only">حذف تصویر</span>
+                </Button>
               </div>
             )}
           </div>
@@ -1133,21 +944,17 @@ const BlogModal = ({
               Tiptap Editor
           ================================================= */}
 
-          <div>
-            <label className={labelClass}>
-              متن مقاله
-            </label>
+          <div className="space-y-1.5">
+            <Label className="text-xs">متن مقاله</Label>
 
             <div
               className="
                 overflow-hidden
 
                 rounded-xl
-
                 border
-                border-slate-200
 
-                bg-white
+                bg-background
 
                 transition
 
@@ -1156,9 +963,9 @@ const BlogModal = ({
                 focus-within:ring-blue-500/10
               "
             >
-              {/* =============================================
-                  Editor Toolbar
-              ============================================= */}
+              {/* ===============================================
+                  Tiptap Toolbar
+              =============================================== */}
 
               <div
                 dir="ltr"
@@ -1170,96 +977,64 @@ const BlogModal = ({
                   overflow-x-auto
 
                   border-b
-                  border-slate-200
 
-                  bg-slate-50/80
+                  bg-muted/40
 
                   px-2
-                  py-2
+                  py-1.5
 
                   [scrollbar-width:none]
                   [-ms-overflow-style:none]
                   [&::-webkit-scrollbar]:hidden
                 "
               >
-                {/* -------------------------------------------
-                    Text Formatting
-                ------------------------------------------- */}
+                {/* ---------------------------------------------
+                    Bold
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Bold"
-                  active={
-                    editor?.isActive(
-                      "bold",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("bold") ?? false}
                   disabled={!editor}
-                  onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleBold()
-                      .run()
-                  }
+                  onClick={() => editor?.chain().focus().toggleBold().run()}
                 >
                   <Bold size={15} />
                 </ToolbarButton>
 
+                {/* Italic */}
+
                 <ToolbarButton
                   title="Italic"
-                  active={
-                    editor?.isActive(
-                      "italic",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("italic") ?? false}
                   disabled={!editor}
-                  onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleItalic()
-                      .run()
-                  }
+                  onClick={() => editor?.chain().focus().toggleItalic().run()}
                 >
                   <Italic size={15} />
                 </ToolbarButton>
 
+                {/* Strike */}
+
                 <ToolbarButton
                   title="Strike"
-                  active={
-                    editor?.isActive(
-                      "strike",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("strike") ?? false}
                   disabled={!editor}
-                  onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleStrike()
-                      .run()
-                  }
+                  onClick={() => editor?.chain().focus().toggleStrike().run()}
                 >
-                  <Strikethrough
-                    size={15}
-                  />
+                  <Strikethrough size={15} />
                 </ToolbarButton>
 
                 <ToolbarSeparator />
 
-                {/* -------------------------------------------
+                {/* ---------------------------------------------
                     Headings
-                ------------------------------------------- */}
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Heading 1"
                   active={
-                    editor?.isActive(
-                      "heading",
-                      {
-                        level: 1,
-                      },
-                    ) ?? false
+                    editor?.isActive("heading", {
+                      level: 1,
+                    }) ?? false
                   }
                   disabled={!editor}
                   onClick={() =>
@@ -1278,12 +1053,9 @@ const BlogModal = ({
                 <ToolbarButton
                   title="Heading 2"
                   active={
-                    editor?.isActive(
-                      "heading",
-                      {
-                        level: 2,
-                      },
-                    ) ?? false
+                    editor?.isActive("heading", {
+                      level: 2,
+                    }) ?? false
                   }
                   disabled={!editor}
                   onClick={() =>
@@ -1302,12 +1074,9 @@ const BlogModal = ({
                 <ToolbarButton
                   title="Heading 3"
                   active={
-                    editor?.isActive(
-                      "heading",
-                      {
-                        level: 3,
-                      },
-                    ) ?? false
+                    editor?.isActive("heading", {
+                      level: 3,
+                    }) ?? false
                   }
                   disabled={!editor}
                   onClick={() =>
@@ -1325,24 +1094,16 @@ const BlogModal = ({
 
                 <ToolbarSeparator />
 
-                {/* -------------------------------------------
+                {/* ---------------------------------------------
                     Lists
-                ------------------------------------------- */}
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Bullet List"
-                  active={
-                    editor?.isActive(
-                      "bulletList",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("bulletList") ?? false}
                   disabled={!editor}
                   onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleBulletList()
-                      .run()
+                    editor?.chain().focus().toggleBulletList().run()
                   }
                 >
                   <List size={16} />
@@ -1350,68 +1111,40 @@ const BlogModal = ({
 
                 <ToolbarButton
                   title="Ordered List"
-                  active={
-                    editor?.isActive(
-                      "orderedList",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("orderedList") ?? false}
                   disabled={!editor}
                   onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleOrderedList()
-                      .run()
+                    editor?.chain().focus().toggleOrderedList().run()
                   }
                 >
-                  <ListOrdered
-                    size={16}
-                  />
+                  <ListOrdered size={16} />
                 </ToolbarButton>
 
                 <ToolbarSeparator />
 
-                {/* -------------------------------------------
-                    Blockquote
-                ------------------------------------------- */}
+                {/* ---------------------------------------------
+                    Quote
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Blockquote"
-                  active={
-                    editor?.isActive(
-                      "blockquote",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("blockquote") ?? false}
                   disabled={!editor}
                   onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleBlockquote()
-                      .run()
+                    editor?.chain().focus().toggleBlockquote().run()
                   }
                 >
                   <Quote size={15} />
                 </ToolbarButton>
 
-                {/* -------------------------------------------
-                    Code Block
-                ------------------------------------------- */}
+                {/* Code block */}
 
                 <ToolbarButton
                   title="Code Block"
-                  active={
-                    editor?.isActive(
-                      "codeBlock",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("codeBlock") ?? false}
                   disabled={!editor}
                   onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .toggleCodeBlock()
-                      .run()
+                    editor?.chain().focus().toggleCodeBlock().run()
                   }
                 >
                   <Code2 size={15} />
@@ -1419,187 +1152,110 @@ const BlogModal = ({
 
                 <ToolbarSeparator />
 
-                {/* -------------------------------------------
+                {/* ---------------------------------------------
                     Link
-                ------------------------------------------- */}
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Add Link"
-                  active={
-                    editor?.isActive(
-                      "link",
-                    ) ?? false
-                  }
+                  active={editor?.isActive("link") ?? false}
                   disabled={!editor}
                   onClick={handleLink}
                 >
                   <Link2 size={15} />
                 </ToolbarButton>
 
-                {/* -------------------------------------------
-                    Insert Image
-                ------------------------------------------- */}
+                {/* ---------------------------------------------
+                    Editor Image
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Insert Image"
                   disabled={!editor}
-                  onClick={() =>
-                    editorImageInputRef.current?.click()
-                  }
+                  onClick={() => editorImageInputRef.current?.click()}
                 >
-                  <ImageIcon
-                    size={15}
-                  />
+                  <ImageIcon size={15} />
                 </ToolbarButton>
 
-                {/* Hidden file input used for images inside the editor */}
+                {/* Hidden image picker for editor content */}
 
                 <input
-                  ref={
-                    editorImageInputRef
-                  }
+                  ref={editorImageInputRef}
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
-                  onChange={
-                    handleEditorImageChange
-                  }
+                  onChange={handleEditorImageChange}
                   className="hidden"
                 />
 
                 <ToolbarSeparator />
 
-                {/* -------------------------------------------
-                    Undo / Redo
-                ------------------------------------------- */}
+                {/* ---------------------------------------------
+                    Undo
+                --------------------------------------------- */}
 
                 <ToolbarButton
                   title="Undo"
-                  disabled={
-                    !editor ||
-                    !editor.can().undo()
-                  }
-                  onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .undo()
-                      .run()
-                  }
+                  disabled={!editor || !editor.can().undo()}
+                  onClick={() => editor?.chain().focus().undo().run()}
                 >
                   <Undo2 size={15} />
                 </ToolbarButton>
 
+                {/* Redo */}
+
                 <ToolbarButton
                   title="Redo"
-                  disabled={
-                    !editor ||
-                    !editor.can().redo()
-                  }
-                  onClick={() =>
-                    editor
-                      ?.chain()
-                      .focus()
-                      .redo()
-                      .run()
-                  }
+                  disabled={!editor || !editor.can().redo()}
+                  onClick={() => editor?.chain().focus().redo().run()}
                 >
                   <Redo2 size={15} />
                 </ToolbarButton>
               </div>
 
-              {/* =============================================
-                  Editor Content Area
-              ============================================= */}
+              {/* ===============================================
+                  Tiptap Editable Content
+              =============================================== */}
 
-              <EditorContent
-                editor={editor}
-              />
+              <EditorContent editor={editor} />
             </div>
           </div>
 
           {/* =================================================
-              Footer Buttons
+              Dialog Footer
           ================================================= */}
 
-          <div
+          <DialogFooter
             className="
-              flex
-              items-center
-              justify-end
               gap-2
 
               border-t
-              border-slate-100
+              pt-4
 
-              pt-3
+              sm:flex-row-reverse
+              sm:justify-start
             "
           >
-            {/* Cancel button */}
+            {/* Publish blog */}
 
-            <button
+            <Button type="submit" size="sm" className="gap-1.5">
+              <Send size={14} />
+              انتشار مقاله
+            </Button>
+
+            {/* Cancel */}
+
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={handleClose}
-              className="
-                h-9
-
-                rounded-lg
-
-                border
-                border-slate-200
-
-                px-4
-
-                text-[12px]
-                font-semibold
-                text-slate-600
-
-                transition
-
-                hover:bg-slate-50
-                hover:text-slate-900
-              "
             >
               انصراف
-            </button>
-
-            {/* Publish button */}
-
-            <button
-              type="submit"
-              className="
-                flex
-                h-9
-                items-center
-                justify-center
-                gap-1.5
-
-                rounded-lg
-
-                bg-blue-600
-
-                px-5
-
-                text-[12px]
-                font-semibold
-                text-white
-
-                shadow-sm
-
-                transition
-
-                hover:bg-blue-700
-
-                active:scale-[0.98]
-              "
-            >
-              <Send size={14} />
-
-              انتشار مقاله
-            </button>
-          </div>
+            </Button>
+          </DialogFooter>
         </form>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
