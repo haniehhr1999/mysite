@@ -222,3 +222,241 @@ body {
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 150ms;
 }
+
+/* ----------------------------- */
+
+.tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  color: #94a3b8;
+  pointer-events: none;
+  float: right;
+  height: 0;
+}
+
+.tiptap {
+  outline: none;
+}
+
+.tiptap:focus {
+  outline: none;
+}
+
+
+/* ==========================================================
+   Tiptap Blog Editor
+========================================================== */
+
+/* Main editable area */
+.blog-editor {
+  min-height: 260px;
+  width: 100%;
+  padding: 16px;
+  outline: none;
+
+  direction: rtl;
+
+  color: #334155;
+
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+/* Remove browser focus outline */
+.blog-editor:focus {
+  outline: none;
+}
+
+/* ==========================================================
+   Placeholder
+========================================================== */
+
+/* Show placeholder only when the editor is empty */
+.blog-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+
+  float: right;
+
+  height: 0;
+
+  color: #94a3b8;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   Paragraph
+========================================================== */
+
+.blog-editor p {
+  margin-bottom: 12px;
+}
+
+/* ==========================================================
+   Heading 1
+========================================================== */
+
+.blog-editor h1 {
+  margin-top: 20px;
+  margin-bottom: 12px;
+
+  color: #0f172a;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  line-height: 1.5;
+}
+
+/* ==========================================================
+   Heading 2
+========================================================== */
+
+.blog-editor h2 {
+  margin-top: 20px;
+  margin-bottom: 12px;
+
+  color: #0f172a;
+
+  font-size: 20px;
+  font-weight: 700;
+
+  line-height: 1.5;
+}
+
+/* ==========================================================
+   Heading 3
+========================================================== */
+
+.blog-editor h3 {
+  margin-top: 16px;
+  margin-bottom: 8px;
+
+  color: #1e293b;
+
+  font-size: 18px;
+  font-weight: 700;
+
+  line-height: 1.5;
+}
+
+/* ==========================================================
+   Bullet List
+========================================================== */
+
+.blog-editor ul {
+  margin: 12px 0;
+
+  padding-right: 24px;
+
+  list-style-type: disc;
+}
+
+/* ==========================================================
+   Ordered List
+========================================================== */
+
+.blog-editor ol {
+  margin: 12px 0;
+
+  padding-right: 24px;
+
+  list-style-type: decimal;
+}
+
+/* ==========================================================
+   List Item
+========================================================== */
+
+.blog-editor li {
+  margin-bottom: 4px;
+}
+
+/* ==========================================================
+   Blockquote
+========================================================== */
+
+.blog-editor blockquote {
+  margin: 16px 0;
+
+  padding: 10px 14px;
+
+  border-right: 4px solid #3b82f6;
+
+  border-radius: 6px;
+
+  background: #eff6ff;
+
+  color: #475569;
+}
+
+/* ==========================================================
+   Code Block
+========================================================== */
+
+.blog-editor pre {
+  margin: 16px 0;
+
+  overflow-x: auto;
+
+  border-radius: 8px;
+
+  background: #0f172a;
+
+  padding: 16px;
+
+  direction: ltr;
+
+  color: #f1f5f9;
+
+  font-size: 12px;
+
+  line-height: 1.8;
+
+  text-align: left;
+}
+
+/* ==========================================================
+   Inline Code
+========================================================== */
+
+.blog-editor code {
+  font-family: monospace;
+}
+
+/* ==========================================================
+   Links
+========================================================== */
+
+.blog-editor a {
+  cursor: pointer;
+
+  color: #2563eb;
+
+  text-decoration: underline;
+}
+
+/* ==========================================================
+   Images
+========================================================== */
+
+.blog-editor img {
+  display: block;
+
+  max-width: 100%;
+  max-height: 420px;
+
+  margin: 20px auto;
+
+  border-radius: 12px;
+
+  object-fit: cover;
+}
+
+/* ==========================================================
+   Selected Image
+========================================================== */
+
+/* Tiptap / ProseMirror adds this class when a node is selected */
+.blog-editor img.ProseMirror-selectednode {
+  outline: 3px solid rgba(59, 130, 246, 0.3);
+}
