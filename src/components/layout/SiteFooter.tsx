@@ -20,7 +20,7 @@ export function SiteFooter() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-signal/50 to-transparent" />
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-10 md:flex-row md:items-center md:justify-between md:px-6">
         <div>
-          <p className="font-display text-xl font-bold tracking-tight">
+          <p className="font-latin font-display text-xl font-bold tracking-tight" dir="ltr">
             <span className="text-accent-signal">H</span>anieh Rahim
           </p>
           <p className="mt-1 text-sm text-muted-foreground">{t("role")}</p>

@@ -84,8 +84,8 @@
   --color-foreground: var(--foreground);
   --color-ink: var(--ink);
   --color-accent-signal: var(--accent-signal);
-  --font-sans: var(--font-body);
-  --font-display: var(--font-display);
+  --font-sans: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
@@ -292,13 +292,26 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
-    font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    @apply bg-background text-foreground antialiased font-sans;
   }
 
   .font-display {
-    font-family: var(--font-display), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-display);
   }
+}
+
+/*
+  @theme inline inlines font stacks into utilities, so variable overrides
+  alone cannot win. Force Vazirmatn for all Persian/RTL text.
+*/
+:is(html[lang="fa"], html[dir="rtl"], [lang="fa"], [dir="rtl"], .rtl),
+:is(html[lang="fa"], html[dir="rtl"], [lang="fa"], [dir="rtl"], .rtl) :where(*) {
+  font-family: var(--font-vazir), ui-sans-serif, system-ui, sans-serif !important;
+  letter-spacing: normal;
+}
+
+:is(html[lang="fa"], [lang="fa"], .rtl) .font-latin {
+  font-family: var(--font-syne), var(--font-vazir), ui-sans-serif, system-ui, sans-serif !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

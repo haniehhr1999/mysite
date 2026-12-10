@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { motion, useReducedMotion } from "framer-motion";
@@ -11,9 +12,9 @@ import {
   CheckCircle,
   Layout,
   Star,
+  Mail,
 } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
-import { Mail } from "lucide-react";
 import {
   skillsData,
   projectsData,
@@ -42,17 +43,38 @@ export default function HomePageClient({ locale }: { locale: string }) {
 
   return (
     <div className={cn("min-h-screen", isRTL ? "rtl" : "ltr")}>
-      {/* Hero — full-bleed atmospheric plane */}
-      <section className="relative flex min-h-[100svh] items-center overflow-hidden">
-        <div className="absolute inset-0 bg-background" />
-        <div className="hero-mesh absolute inset-0" />
-        <div className="hero-grain absolute inset-0 opacity-[0.35] dark:opacity-[0.25]" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+      {/* Hero — full-bleed portrait plane */}
+      <section className="relative flex min-h-[100svh] items-end overflow-hidden md:items-center">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/hanieh.png"
+            alt={t("name")}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-[center_20%] md:object-center"
+          />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-background via-background/55 to-background/10 dark:from-background dark:via-background/65 dark:to-background/20" />
+        <div
+          className={cn(
+            "absolute inset-0",
+            isRTL
+              ? "bg-gradient-to-l from-background/70 via-background/25 to-transparent dark:from-background/75 dark:via-background/30"
+              : "bg-gradient-to-r from-background/70 via-background/25 to-transparent dark:from-background/75 dark:via-background/30"
+          )}
+        />
+        <div className="hero-grain absolute inset-0 opacity-[0.14] dark:opacity-[0.12]" />
 
         <div className="relative z-10 mx-auto w-full max-w-6xl px-5 pb-24 pt-28 md:px-6 md:pb-28 md:pt-32">
-          <div className="mx-auto max-w-4xl text-center">
+          <div
+            className={cn(
+              "max-w-2xl rounded-3xl bg-background/25 p-5 backdrop-blur-[2px] md:bg-transparent md:p-0 md:backdrop-blur-none",
+              isRTL ? "md:ms-auto md:text-right" : "md:text-left"
+            )}
+          >
             <motion.p
-              className="mb-5 text-sm font-medium uppercase tracking-[0.28em] text-accent-signal md:text-base"
+              className="mb-5 text-sm font-medium tracking-[0.2em] text-accent-signal md:text-base"
               initial={reduce ? false : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: EASE }}
@@ -60,26 +82,26 @@ export default function HomePageClient({ locale }: { locale: string }) {
               {t("greeting")}
             </motion.p>
 
-            <h1 className="font-display text-[clamp(2.75rem,9vw,6.5rem)] font-bold leading-[0.95] tracking-tight text-foreground">
+            <h1 className="font-display text-[clamp(2.75rem,8vw,5.75rem)] font-bold leading-[1.05] tracking-tight text-foreground drop-shadow-sm">
               <AnimatedText text={t("name")} as="span" by="word" delay={0.12} />
             </h1>
 
-            <p className="mt-4 font-display text-[clamp(1.5rem,4.5vw,3rem)] font-semibold tracking-tight text-accent-signal">
+            <p className="mt-4 font-display text-[clamp(1.35rem,3.8vw,2.5rem)] font-semibold leading-snug tracking-tight text-accent-signal">
               <AnimatedText text={t("role")} as="span" by="word" delay={0.35} />
             </p>
 
-            <div className="mx-auto mt-7 max-w-2xl">
+            <div className="mt-7 max-w-xl">
               <AnimatedText
                 text={t("description")}
                 as="p"
                 by="word"
                 delay={0.55}
-                className="text-base leading-relaxed text-muted-foreground md:text-xl md:leading-relaxed"
+                className="text-base leading-relaxed text-foreground/80 md:text-xl md:leading-relaxed"
               />
             </div>
 
             <motion.div
-              className="mt-10 flex flex-wrap items-center justify-center gap-3"
+              className="mt-10 flex flex-wrap items-center gap-3"
               initial={reduce ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
@@ -99,14 +121,14 @@ export default function HomePageClient({ locale }: { locale: string }) {
               <a
                 href="/resume/hanieh-resume.pdf"
                 download
-                className="inline-flex h-12 items-center rounded-full border border-border/80 bg-background/40 px-6 text-sm font-semibold text-foreground backdrop-blur-md transition hover:border-accent-signal/50 hover:text-accent-signal"
+                className="inline-flex h-12 items-center rounded-full border border-border/80 bg-background/50 px-6 text-sm font-semibold text-foreground backdrop-blur-md transition hover:border-accent-signal/50 hover:text-accent-signal"
               >
                 {t("downloadCV")}
               </a>
             </motion.div>
 
             <motion.div
-              className="mt-8 flex items-center justify-center gap-3"
+              className="mt-8 flex items-center gap-3"
               initial={reduce ? false : { opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 1.1 }}
@@ -129,7 +151,7 @@ export default function HomePageClient({ locale }: { locale: string }) {
                   href={item.href}
                   target={item.href.startsWith("http") ? "_blank" : undefined}
                   aria-label={item.label}
-                  className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition hover:border-accent-signal/50 hover:text-accent-signal"
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-background/40 text-muted-foreground backdrop-blur-md transition hover:border-accent-signal/50 hover:text-accent-signal"
                 >
                   <item.icon className="size-5" />
                 </Link>
@@ -139,12 +161,12 @@ export default function HomePageClient({ locale }: { locale: string }) {
         </div>
 
         <motion.div
-          className="absolute bottom-8 left-1/2 -translate-x-1/2"
+          className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.3 }}
         >
-          <div className="flex h-10 w-6 items-start justify-center rounded-full border border-border/80 p-1.5">
+          <div className="flex h-10 w-6 items-start justify-center rounded-full border border-border/80 bg-background/30 p-1.5 backdrop-blur-sm">
             <motion.span
               className="block h-2 w-1 rounded-full bg-accent-signal"
               animate={{ y: [0, 10, 0], opacity: [1, 0.4, 1] }}

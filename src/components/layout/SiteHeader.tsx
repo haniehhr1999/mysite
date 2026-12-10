@@ -58,7 +58,7 @@ export function SiteHeader() {
         <Link
           href={`/${locale}`}
           dir="ltr"
-          className="font-display text-lg font-bold tracking-tight text-foreground md:text-xl"
+          className="font-latin font-display text-lg font-bold tracking-tight text-foreground md:text-xl"
         >
           <span className="text-accent-signal">H</span>
           anieh

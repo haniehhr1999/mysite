@@ -1,0 +1,84 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+    branches: [master, main]
+
+concurrency:
+  group: ci-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Lint & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+  deploy:
+    name: Deploy to Liara
+    needs: ci
+    if: >
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Liara CLI
+        run: npm i -g @liara/cli@9
+
+      - name: Deploy
+        env:
+          LIARA_TOKEN: ${{ secrets.LIARA_API_TOKEN }}
+          LIARA_APP: ${{ secrets.LIARA_APP_NAME }}
+          LIARA_TEAM_ID: ${{ secrets.LIARA_TEAM_ID }}
+        run: |
+          if [ -z "$LIARA_TOKEN" ]; then
+            echo "::error::Secret LIARA_API_TOKEN is missing. Add it in repo Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
+          if [ -z "$LIARA_APP" ]; then
+            echo "::error::Secret LIARA_APP_NAME is missing. Set it to your Liara app id."
+            exit 1
+          fi
+
+          ARGS=(deploy --app="$LIARA_APP" --platform=next --api-token="$LIARA_TOKEN" --port=3000 --no-app-logs)
+
+          if [ -n "$LIARA_TEAM_ID" ]; then
+            ARGS+=(--team-id="$LIARA_TEAM_ID")
+          fi
+
+          liara "${ARGS[@]}"

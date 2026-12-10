@@ -12,13 +12,20 @@ interface LayoutProps {
 export default async function LocaleLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
   const messages = await getMessages({ locale });
+  const dir = locale === "fa" ? "rtl" : "ltr";
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <LocaleAttributes locale={locale} />
-      <SiteHeader />
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
+      <div
+        lang={locale}
+        dir={dir}
+        className={`flex min-h-full flex-1 flex-col ${dir === "rtl" ? "rtl" : "ltr"}`}
+      >
+        <SiteHeader />
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
+      </div>
     </NextIntlClientProvider>
   );
 }

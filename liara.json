@@ -1,6 +1,7 @@
 {
+  "platform": "next",
+  "port": 3000,
   "next": {
-  "mirror": true
-  },
-  "port": 3000
+    "mirror": true
+  }
 }

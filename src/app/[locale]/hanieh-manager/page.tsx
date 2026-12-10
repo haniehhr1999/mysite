@@ -1293,24 +1293,20 @@ const BlogActions = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        asChild
+        className="
+          mx-auto
+          inline-flex
+          size-7
+          items-center
+          justify-center
+          rounded-lg
+          text-muted-foreground
+          outline-none
+          hover:bg-muted
+        "
       >
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="
-            mx-auto
-            text-muted-foreground
-          "
-        >
-          <MoreVertical
-            size={16}
-          />
-
-          <span className="sr-only">
-            عملیات {blog.title}
-          </span>
-        </Button>
+        <MoreVertical size={16} />
+        <span className="sr-only">عملیات {blog.title}</span>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
@@ -1366,24 +1362,20 @@ const ProjectActions = ({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        asChild
+        className="
+          mx-auto
+          inline-flex
+          size-7
+          items-center
+          justify-center
+          rounded-lg
+          text-muted-foreground
+          outline-none
+          hover:bg-muted
+        "
       >
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          className="
-            mx-auto
-            text-muted-foreground
-          "
-        >
-          <MoreVertical
-            size={16}
-          />
-
-          <span className="sr-only">
-            عملیات {project.title}
-          </span>
-        </Button>
+        <MoreVertical size={16} />
+        <span className="sr-only">عملیات {project.title}</span>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
