@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "", key: "home" as const, hash: "" },
   { href: "/about", key: "about" as const, hash: "" },
-  { href: "", key: "projects" as const, hash: "#projects" },
+  { href: "/projects", key: "projects" as const, hash: "" },
   { href: "/blogs", key: "blogs" as const, hash: "" },
   { href: "", key: "contact" as const, hash: "#contact" },
 ];

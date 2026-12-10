@@ -61,5 +61,11 @@
     "emptyBody": "New articles will appear here soon.",
     "retry": "Try again",
     "readMore": "Read article"
+  },
+  "projects": {
+    "title": "My Projects",
+    "subtitle": "Real GitHub case studies — from a content-rich storefront to a B2B seller dashboard.",
+    "viewDemo": "Live demo",
+    "viewCode": "GitHub"
   }
 }

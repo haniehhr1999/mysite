@@ -10,7 +10,6 @@ import {
   Monitor,
   Users,
   CheckCircle,
-  Layout,
   Star,
   Mail,
 } from "lucide-react";
@@ -22,6 +21,7 @@ import {
   testimonialsData,
 } from "@/data/homeData";
 import ExperienceCard from "@/components/ExperienceCard";
+import { ProjectCard } from "@/components/projects/ProjectCard";
 import { AnimatedText } from "@/components/motion/AnimatedText";
 import { Reveal } from "@/components/motion/Reveal";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -38,6 +38,7 @@ const stats = [
 
 export default function HomePageClient({ locale }: { locale: string }) {
   const t = useTranslations("home");
+  const tp = useTranslations("projects");
   const isRTL = locale === "fa";
   const reduce = useReducedMotion();
 
@@ -107,7 +108,7 @@ export default function HomePageClient({ locale }: { locale: string }) {
               transition={{ duration: 0.8, delay: 0.9, ease: EASE }}
             >
               <Link
-                href={`/${locale}#projects`}
+                href={`/${locale}/projects`}
                 className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-semibold text-background transition hover:bg-accent-signal hover:text-ink"
               >
                 {t("viewWork")}
@@ -291,7 +292,7 @@ export default function HomePageClient({ locale }: { locale: string }) {
             </Reveal>
             <Reveal delay={0.1}>
               <Link
-                href={`/${locale}#projects`}
+                href={`/${locale}/projects`}
                 className="group inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition hover:text-accent-signal"
               >
                 {t("viewAllProjects")}
@@ -302,29 +303,17 @@ export default function HomePageClient({ locale }: { locale: string }) {
             </Reveal>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2">
             {projectsData.map((project, index) => (
               <Reveal key={project.slug} delay={0.08 * index}>
-                <article className="group relative overflow-hidden rounded-[1.75rem] border border-border/70 bg-card/60 transition duration-500 hover:-translate-y-1 hover:border-accent-signal/40">
-                  <div className="relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br from-muted via-background to-accent-signal/10">
-                    <div className="absolute inset-0 opacity-0 transition duration-500 group-hover:opacity-100 bg-[radial-gradient(circle_at_30%_20%,oklch(0.78_0.14_180/0.25),transparent_50%)]" />
-                    <Layout className="relative size-12 text-accent-signal/70 transition duration-500 group-hover:scale-110" />
-                  </div>
-                  <div className="p-6">
-                    <h3 className="font-display text-xl font-semibold text-foreground transition group-hover:text-accent-signal">
-                      {project.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-muted-foreground">
-                      {project.tech}
-                    </p>
-                    <Link
-                      href={`/${locale}#projects`}
-                      className="mt-5 inline-flex text-sm font-semibold text-foreground underline-offset-4 transition hover:text-accent-signal hover:underline"
-                    >
-                      {t("viewWork")}
-                    </Link>
-                  </div>
-                </article>
+                <ProjectCard
+                  project={project}
+                  locale={locale}
+                  labels={{
+                    viewDemo: tp("viewDemo"),
+                    viewCode: tp("viewCode"),
+                  }}
+                />
               </Reveal>
             ))}
           </div>

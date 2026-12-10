@@ -47,23 +47,7 @@ export const skillsData = [
   },
 ];
 
-export const projectsData = [
-  {
-    title: "Portfolio Website",
-    tech: "Next.js, Tailwind CSS",
-    slug: "portfolio-website",
-  },
-  {
-    title: "E-Commerce App",
-    tech: "Next.js, TypeScript, Styling",
-    slug: "e-commerce-app",
-  },
-  {
-    title: "Task Management",
-    tech: "React, Firebase, Tailwind CSS",
-    slug: "task-management",
-  },
-];
+export { featuredProjects as projectsData } from "@/data/projects";
 
 export const experiencesData = [
   {
