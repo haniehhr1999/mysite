@@ -1,7 +1,8 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
-import { notFound } from "next/navigation";
-// import { routing } from "@/lib/utils";
+import { LocaleAttributes } from "@/components/layout/LocaleAttributes";
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -10,16 +11,14 @@ interface LayoutProps {
 
 export default async function LocaleLayout({ children, params }: LayoutProps) {
   const { locale } = await params;
-
-  // if (!routing.locales.includes(locale as any)) {
-  //   notFound();
-  // }
-
-  const messages = await getMessages();
+  const messages = await getMessages({ locale });
 
   return (
-    <NextIntlClientProvider messages={messages}>
-      {children}
+    <NextIntlClientProvider locale={locale} messages={messages}>
+      <LocaleAttributes locale={locale} />
+      <SiteHeader />
+      <main className="flex-1">{children}</main>
+      <SiteFooter />
     </NextIntlClientProvider>
   );
 }

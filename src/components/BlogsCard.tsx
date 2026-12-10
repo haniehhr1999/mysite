@@ -1,5 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 interface BlogsCardProps {
   title: string;
@@ -9,7 +12,6 @@ interface BlogsCardProps {
   slug: string;
 }
 
-
 const BlogsCard = ({
   title,
   description,
@@ -17,116 +19,38 @@ const BlogsCard = ({
   date,
   slug,
 }: BlogsCardProps) => {
+  const locale = useLocale();
+  const t = useTranslations("blogs");
+
   return (
-    <article
-      className="
-      group
-      overflow-hidden
-      rounded-2xl
-      border
-      border-gray-200
-      bg-white
-      shadow-sm
-      transition-all
-      duration-300
-      hover:-translate-y-2
-      hover:shadow-xl
-      "
-    >
-
-      {/* Image */}
-
-      <div className="relative h-52 overflow-hidden">
-
+    <article className="group overflow-hidden rounded-[1.75rem] border border-border/70 bg-card/70 shadow-sm transition duration-500 hover:-translate-y-1.5 hover:border-accent-signal/40 hover:shadow-[0_24px_60px_-36px_var(--accent-signal)]">
+      <div className="relative h-52 overflow-hidden bg-muted">
         <Image
           src={image}
           alt={title}
           fill
-          className="
-          object-cover
-          transition-transform
-          duration-500
-          group-hover:scale-110
-          "
+          className="object-cover transition-transform duration-700 group-hover:scale-110"
         />
-
+        <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-80" />
       </div>
-
 
       <div className="p-5">
-
-
-        {/* Date */}
-
-        <div className="
-        mb-3
-        text-sm
-        text-blue-600
-        ">
-          {date}
-        </div>
-
-
-        {/* Title */}
-
-        <h2
-          className="
-          mb-3
-          text-xl
-          font-bold
-          text-gray-900
-          line-clamp-2
-          "
-        >
+        <div className="mb-3 text-sm font-medium text-accent-signal">{date}</div>
+        <h2 className="mb-3 line-clamp-2 text-xl font-bold text-foreground transition group-hover:text-accent-signal">
           {title}
         </h2>
-
-
-
-        {/* Description */}
-
-        <p
-          className="
-          mb-5
-          text-sm
-          leading-7
-          text-gray-600
-          line-clamp-3
-          "
-        >
+        <p className="mb-5 line-clamp-3 text-sm leading-7 text-muted-foreground">
           {description}
         </p>
-
-
-
-        {/* Button */}
-
         <Link
-          href={`/fa/blogs/${slug}`}
-          className="
-          inline-flex
-          items-center
-          rounded-xl
-          bg-blue-600
-          px-5
-          py-2.5
-          text-sm
-          font-medium
-          text-white
-          transition
-          hover:bg-blue-700
-          "
+          href={`/${locale}/blogs/${slug}`}
+          className="inline-flex items-center rounded-full bg-foreground px-5 py-2.5 text-sm font-medium text-background transition hover:bg-accent-signal hover:text-ink"
         >
-          مطالعه مقاله
+          {t("readMore")}
         </Link>
-
-
       </div>
-
-
     </article>
   );
 };
-
 
 export default BlogsCard;

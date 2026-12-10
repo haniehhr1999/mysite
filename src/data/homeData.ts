@@ -131,11 +131,11 @@ export const testimonialsData = [
   {
     name: "John Doe",
     role: "CEO, TechVision",
-    text: "Armin is a fantastic developer! He delivered our project on time with great quality.",
+    text: "Hanieh is a fantastic developer! She delivered our project on time with great quality.",
   },
   {
     name: "Sarah Smith",
     role: "Product Manager",
-    text: "Working with Armin was a pleasure. His attention to detail and technical skills are outstanding.",
+    text: "Working with Hanieh was a pleasure. Her attention to detail and technical skills are outstanding.",
   },
 ];

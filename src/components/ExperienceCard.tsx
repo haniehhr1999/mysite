@@ -11,153 +11,45 @@ interface ExperienceCardProps {
   };
 }
 
-
-const ExperienceCard = ({
-  experience,
-}: ExperienceCardProps) => {
-
+const ExperienceCard = ({ experience }: ExperienceCardProps) => {
   const Icon = experience.icon;
 
-
   return (
-    <div
-      className="
-        group
-        bg-white
-        rounded-2xl
-        border
-        border-gray-100
-        p-6
-        shadow-sm
-        hover:shadow-xl
-        hover:border-blue-200
-        transition-all
-        duration-300
-        text-right
-      "
-      dir="rtl"
-    >
-
+    <div className="group h-full rounded-[1.75rem] border border-border/70 bg-card/70 p-6 backdrop-blur-sm transition duration-500 hover:-translate-y-1 hover:border-accent-signal/40">
       <div className="flex gap-5">
-
-        {/* Icon */}
-        <div
-          className="
-            flex-shrink-0
-            w-16
-            h-16
-            rounded-2xl
-            bg-blue-50
-            flex
-            items-center
-            justify-center
-            text-blue-600
-            group-hover:bg-blue-100
-            transition-colors
-          "
-        >
-          <Icon className="w-8 h-8" />
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-accent-signal/10 text-accent-signal transition group-hover:bg-accent-signal/20">
+          <Icon className="size-7" />
         </div>
 
-
-        {/* Content */}
-        <div className="flex-1">
-
-          <div
-            className="
-              flex
-              items-center
-              justify-between
-              gap-3
-              mb-2
-            "
-          >
-
-            <h3
-              className="
-                text-xl
-                font-bold
-                text-gray-900
-              "
-            >
-              {experience.title}
-            </h3>
-
-
-            <div
-              className="
-                flex
-                items-center
-                gap-1
-                text-sm
-                text-blue-600
-                whitespace-nowrap
-              "
-            >
-              <Calendar className="w-4 h-4" />
-
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xl font-bold text-foreground">{experience.title}</h3>
+            <div className="inline-flex items-center gap-1 whitespace-nowrap text-sm text-accent-signal">
+              <Calendar className="size-4" />
               {experience.date}
             </div>
-
           </div>
 
+          <p className="mb-4 font-medium text-accent-signal">{experience.company}</p>
 
-          <p
-            className="
-              text-blue-600
-              font-medium
-              mb-4
-            "
-          >
-            {experience.company}
-          </p>
-
-
-          <p
-            className="
-              text-gray-600
-              leading-8
-              text-sm
-              mb-5
-            "
-          >
+          <p className="mb-5 text-sm leading-8 text-muted-foreground">
             {experience.description}
           </p>
 
-
-          {/* Skills */}
-          <div
-            className="
-              flex
-              flex-wrap
-              gap-2
-            "
-          >
+          <div className="flex flex-wrap gap-2">
             {experience.skills.map((skill) => (
               <span
                 key={skill}
-                className="
-                  px-3
-                  py-1
-                  rounded-full
-                  bg-blue-50
-                  text-blue-600
-                  text-xs
-                  font-medium
-                "
+                className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-foreground/80"
               >
                 {skill}
               </span>
             ))}
           </div>
-
         </div>
-
       </div>
-
     </div>
   );
 };
-
 
 export default ExperienceCard;
