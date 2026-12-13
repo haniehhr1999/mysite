@@ -1,6 +1,8 @@
 import { Resend } from "resend";
 import { z } from "zod";
 
+import { createContactMessage } from "@/lib/blogs-store";
+
 const contactSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(200),
@@ -24,6 +26,13 @@ export async function POST(request: Request) {
     }
 
     const { name, email, subject, message } = parsed.data;
+
+    try {
+      await createContactMessage({ name, email, subject, message });
+    } catch (error) {
+      console.error("[contact] Failed to persist message:", error);
+    }
+
     const apiKey = process.env.RESEND_API_KEY;
     const toEmail =
       process.env.CONTACT_TO_EMAIL ?? "hello@frontend.dev";

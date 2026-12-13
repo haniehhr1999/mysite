@@ -19,7 +19,7 @@ const DEFAULT_AUTHOR = {
 export async function GET() {
   return Response.json({
     success: true,
-    data: listBlogs(),
+    data: await listBlogs(),
   });
 }
 
@@ -83,7 +83,7 @@ export async function POST(request: Request) {
       status: body.status ?? "published",
     };
 
-    const newBlog = createBlog(payload);
+    const newBlog = await createBlog(payload);
 
     return Response.json(
       {

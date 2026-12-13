@@ -17,7 +17,7 @@ export async function GET(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const blog = getBlogById(id);
+  const blog = await getBlogById(id);
 
   if (!blog) {
     return NextResponse.json(
@@ -52,7 +52,7 @@ export async function PATCH(
       );
     }
 
-    const updated = updateBlog(id, {
+    const updated = await updateBlog(id, {
       ...body,
       contentHtml,
       readingTime:
@@ -91,7 +91,7 @@ export async function DELETE(
   context: { params: Promise<{ id: string }> },
 ) {
   const { id } = await context.params;
-  const ok = removeBlog(id);
+  const ok = await removeBlog(id);
 
   if (!ok) {
     return NextResponse.json(

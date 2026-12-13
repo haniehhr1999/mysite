@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { getBlogBySlug, listBlogs } from "@/lib/blogs-store";
+import { getBlogBySlug } from "@/lib/blogs-store";
 import { sectionsToHtml } from "@/lib/html";
 import { buildPageMetadata } from "@/lib/seo";
 import { BRAND, absoluteUrl, getSiteUrl } from "@/lib/site";
@@ -14,13 +14,11 @@ interface Props {
   }>;
 }
 
-export async function generateStaticParams() {
-  return listBlogs().map((blog) => ({ slug: blog.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const blog = await getBlogBySlug(slug);
 
   if (!blog) {
     return {};
@@ -38,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function BlogDetail({ params }: Props) {
   const { locale, slug } = await params;
-  const blog = getBlogBySlug(slug);
+  const blog = await getBlogBySlug(slug);
 
   if (!blog) {
     notFound();

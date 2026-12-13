@@ -7,7 +7,7 @@ export async function DELETE(
   context: { params: Promise<{ blogId: string; commentId: string }> },
 ) {
   const { blogId, commentId } = await context.params;
-  const ok = removeComment(blogId, commentId);
+  const ok = await removeComment(blogId, commentId);
 
   if (!ok) {
     return NextResponse.json(
