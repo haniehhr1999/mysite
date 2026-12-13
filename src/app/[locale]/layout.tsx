@@ -1,8 +1,8 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { LocaleAttributes } from "@/components/layout/LocaleAttributes";
-import { SiteHeader } from "@/components/layout/SiteHeader";
-import { SiteFooter } from "@/components/layout/SiteFooter";
+import { SiteChrome } from "@/components/layout/SiteChrome";
+import { BrandJsonLd } from "@/components/seo/JsonLd";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -17,14 +17,13 @@ export default async function LocaleLayout({ children, params }: LayoutProps) {
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <LocaleAttributes locale={locale} />
+      <BrandJsonLd locale={locale} />
       <div
         lang={locale}
         dir={dir}
         className={`flex min-h-full flex-1 flex-col ${dir === "rtl" ? "rtl" : "ltr"}`}
       >
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <SiteChrome>{children}</SiteChrome>
       </div>
     </NextIntlClientProvider>
   );

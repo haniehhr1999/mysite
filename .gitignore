@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local blog store & uploads
+/data/blogs.json
+/public/images/blog/uploads/*
+!/public/images/blog/uploads/.gitkeep

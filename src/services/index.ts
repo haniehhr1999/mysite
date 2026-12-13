@@ -13,3 +13,8 @@ export {
   editProject,
   deleteProject,
 } from "./projects/project.service";
+
+export {
+  getComments,
+  deleteComment,
+} from "./comments/comment.service";

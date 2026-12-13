@@ -1,45 +1,6 @@
-export interface Comment {
-  id: number;
-  name: string;
-  avatar: string;
-  date: string;
-  text: string;
-}
+import type { Blog } from "@/types/blog";
 
-export interface Blog {
-  id: number;
-
-  title: string;
-
-  description: string;
-
-  image: string;
-
-  date: string;
-
-  slug: string;
-
-  category: string;
-
-  author: {
-    name: string;
-    avatar: string;
-    bio: string;
-  };
-
-  readingTime: string;
-
-  words: string;
-
-  content: {
-    title: string;
-    text: string;
-  }[];
-
-  tableOfContents: string[];
-
-  comments: Comment[];
-}
+export type { Blog } from "@/types/blog";
 
 export const blogs: Blog[] = [
   {
@@ -55,7 +16,7 @@ export const blogs: Blog[] = [
     author: {
       name: "حانیه رحیم",
       avatar: "/images/hanieh.png",
-      bio: "توسعه‌دهنده فرانت‌اند علاقه‌مند به ساخت تجربه‌های کاربری سریع و مدرن.",
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript.",
     },
 
     readingTime: "۸ دقیقه",
@@ -119,7 +80,7 @@ export const blogs: Blog[] = [
     author: {
       name: "حانیه رحیم",
       avatar: "/images/hanieh.png",
-      bio: "توسعه‌دهنده فرانت‌اند و علاقه‌مند به معماری مدرن وب.",
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript.",
     },
 
     readingTime: "۶ دقیقه",
@@ -162,7 +123,7 @@ export const blogs: Blog[] = [
     author: {
       name: "حانیه رحیم",
       avatar: "/images/hanieh.png",
-      bio: "فعال در حوزه توسعه وب و بهینه‌سازی تجربه کاربری.",
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript.",
     },
 
     readingTime: "۱۰ دقیقه",
@@ -206,7 +167,7 @@ export const blogs: Blog[] = [
     author: {
       name: "حانیه رحیم",
       avatar: "/images/hanieh.png",
-      bio: "توسعه‌دهنده Frontend.",
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript.",
     },
 
     readingTime: "۷ دقیقه",
@@ -244,7 +205,7 @@ export const blogs: Blog[] = [
     author:{
       name:"حانیه رحیم",
       avatar:"/images/hanieh.png",
-      bio:"علاقه‌مند به طراحی UI مدرن."
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript."
     },
 
     readingTime:"۵ دقیقه",
@@ -281,7 +242,7 @@ export const blogs: Blog[] = [
     author:{
       name:"حانیه رحیم",
       avatar:"/images/hanieh.png",
-      bio:"Frontend Developer"
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript."
     },
 
     readingTime:"۹ دقیقه",
@@ -319,7 +280,7 @@ export const blogs: Blog[] = [
     author:{
       name:"حانیه رحیم",
       avatar:"/images/hanieh.png",
-      bio:"توسعه‌دهنده نرم‌افزار"
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript."
     },
 
     readingTime:"۱۲ دقیقه",
@@ -356,7 +317,7 @@ export const blogs: Blog[] = [
     author:{
       name:"حانیه رحیم",
       avatar:"/images/hanieh.png",
-      bio:"Frontend Developer"
+      bio: "حانیه رحیم — توسعه‌دهنده فرانت‌اند متخصص React، Next.js و TypeScript."
     },
 
     readingTime:"۸ دقیقه",

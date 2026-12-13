@@ -17,6 +17,14 @@ export interface BlogComment {
   text: string;
 }
 
+export type AdminComment = BlogComment & {
+  blogId: number;
+  blogTitle: string;
+  blogSlug: string;
+};
+
+export type BlogStatus = "published" | "draft";
+
 export interface Blog {
   id: number;
   title: string;
@@ -31,11 +39,17 @@ export interface Blog {
   readingTime: string;
   words: string;
 
+  /** Legacy section-based content */
   content: BlogContent[];
+
+  /** TipTap HTML body */
+  contentHtml?: string;
 
   tableOfContents: string[];
 
   comments: BlogComment[];
+
+  status?: BlogStatus;
 }
 
 export interface CreateBlogData {
@@ -51,9 +65,11 @@ export interface CreateBlogData {
   readingTime: string;
   words: string;
 
-  content: BlogContent[];
+  content?: BlogContent[];
+  contentHtml?: string;
 
-  tableOfContents: string[];
+  tableOfContents?: string[];
+  status?: BlogStatus;
 }
 
 export type UpdateBlogData = Partial<CreateBlogData>;

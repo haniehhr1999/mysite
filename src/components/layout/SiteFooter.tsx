@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { Mail, MapPin } from "lucide-react";
+import { BRAND } from "@/lib/site";
 
 export function SiteFooter() {
   const t = useTranslations("home");
@@ -28,35 +29,39 @@ export function SiteFooter() {
 
         <div className="flex flex-wrap items-center gap-5 text-sm text-muted-foreground">
           <a
-            href="mailto:hello@frontend.dev"
+            href={`mailto:${BRAND.email}`}
             className="inline-flex items-center gap-2 transition hover:text-accent-signal"
           >
             <Mail className="size-4" />
-            hello@frontend.dev
+            {BRAND.email}
           </a>
           <span className="inline-flex items-center gap-2">
             <MapPin className="size-4" />
-            Tehran, Iran
+            {BRAND.locationValue}
           </span>
         </div>
 
         <div className="flex items-center gap-3">
           <Link
-            href="https://github.com"
+            href={BRAND.github}
             target="_blank"
+            rel="me noopener noreferrer"
+            aria-label="Hanieh Rahim on GitHub"
             className="inline-flex size-10 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition hover:border-accent-signal/40 hover:text-accent-signal"
           >
             <FaGithub className="size-4" />
           </Link>
           <Link
-            href="https://linkedin.com"
+            href={BRAND.linkedin}
             target="_blank"
+            rel="me noopener noreferrer"
+            aria-label="Hanieh Rahim on LinkedIn"
             className="inline-flex size-10 items-center justify-center rounded-full border border-border/70 text-muted-foreground transition hover:border-accent-signal/40 hover:text-accent-signal"
           >
             <FaLinkedin className="size-4" />
           </Link>
           <Link
-            href={`/${locale}#contact`}
+            href={`/${locale}/contact`}
             className="rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition hover:bg-accent-signal hover:text-ink"
           >
             {t("contact")}

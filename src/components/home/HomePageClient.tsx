@@ -26,6 +26,7 @@ import { AnimatedText } from "@/components/motion/AnimatedText";
 import { Reveal } from "@/components/motion/Reveal";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/site";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -48,8 +49,8 @@ export default function HomePageClient({ locale }: { locale: string }) {
       <section className="relative flex min-h-[100svh] items-end overflow-hidden md:items-center">
         <div className="absolute inset-0">
           <Image
-            src="/images/hanieh.png"
-            alt={t("name")}
+            src={BRAND.imagePath}
+            alt={`${t("name")} — ${t("role")}`}
             fill
             priority
             sizes="100vw"
@@ -135,22 +136,31 @@ export default function HomePageClient({ locale }: { locale: string }) {
               transition={{ duration: 0.8, delay: 1.1 }}
             >
               {[
-                { href: "https://github.com", icon: FaGithub, label: "GitHub" },
                 {
-                  href: "https://linkedin.com",
-                  icon: FaLinkedin,
-                  label: "LinkedIn",
+                  href: BRAND.github,
+                  icon: FaGithub,
+                  label: `${t("name")} GitHub`,
                 },
                 {
-                  href: "mailto:hello@frontend.dev",
+                  href: BRAND.linkedin,
+                  icon: FaLinkedin,
+                  label: `${t("name")} LinkedIn`,
+                },
+                {
+                  href: `mailto:${BRAND.email}`,
                   icon: Mail,
-                  label: "Email",
+                  label: `${t("name")} Email`,
                 },
               ].map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}
                   target={item.href.startsWith("http") ? "_blank" : undefined}
+                  rel={
+                    item.href.startsWith("http")
+                      ? "me noopener noreferrer"
+                      : undefined
+                  }
                   aria-label={item.label}
                   className="inline-flex size-11 items-center justify-center rounded-full border border-border/70 bg-background/40 text-muted-foreground backdrop-blur-md transition hover:border-accent-signal/50 hover:text-accent-signal"
                 >
@@ -421,12 +431,20 @@ export default function HomePageClient({ locale }: { locale: string }) {
                 <p className="mx-auto mt-5 max-w-md text-muted-foreground md:text-lg">
                   {t("letsWorkText")}
                 </p>
-                <a
-                  href="mailto:hello@frontend.dev"
-                  className="mt-8 inline-flex h-12 items-center rounded-full bg-accent-signal px-7 text-sm font-semibold text-ink transition hover:brightness-110"
-                >
-                  {t("contact")}
-                </a>
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href={`/${locale}/contact`}
+                    className="inline-flex h-12 items-center rounded-full bg-accent-signal px-7 text-sm font-semibold text-ink transition hover:brightness-110"
+                  >
+                    {t("contact")}
+                  </Link>
+                  <a
+                    href={`mailto:${BRAND.email}`}
+                    className="inline-flex h-12 items-center rounded-full border border-border/80 bg-background/40 px-7 text-sm font-semibold text-foreground backdrop-blur-md transition hover:border-accent-signal/50 hover:text-accent-signal"
+                  >
+                    {t("email")}
+                  </a>
+                </div>
               </div>
             </div>
           </Reveal>

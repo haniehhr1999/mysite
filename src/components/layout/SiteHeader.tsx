@@ -13,7 +13,7 @@ const links = [
   { href: "/about", key: "about" as const, hash: "" },
   { href: "/projects", key: "projects" as const, hash: "" },
   { href: "/blogs", key: "blogs" as const, hash: "" },
-  { href: "", key: "contact" as const, hash: "#contact" },
+  { href: "/contact", key: "contact" as const, hash: "" },
 ];
 
 export function SiteHeader() {
@@ -58,11 +58,12 @@ export function SiteHeader() {
         <Link
           href={`/${locale}`}
           dir="ltr"
+          aria-label="Hanieh Rahim"
           className="font-latin font-display text-lg font-bold tracking-tight text-foreground md:text-xl"
         >
           <span className="text-accent-signal">H</span>
-          anieh
-          <span className="text-muted-foreground">.</span>
+          anieh{" "}
+          <span className="font-semibold">Rahim</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

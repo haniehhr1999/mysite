@@ -50,12 +50,12 @@ export default function AboutPage() {
 
             <Reveal delay={0.45} immediate>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a
-                  href="mailto:hello@frontend.dev"
+                <Link
+                  href={`/${locale}/contact`}
                   className="rounded-full bg-foreground px-7 py-3 text-sm font-semibold text-background transition hover:bg-accent-signal hover:text-ink"
                 >
                   {t("contact")}
-                </a>
+                </Link>
                 <a
                   href="/resume/hanieh-resume.pdf"
                   className="rounded-full border border-border/80 px-7 py-3 text-sm font-semibold text-foreground transition hover:border-accent-signal/50 hover:text-accent-signal"

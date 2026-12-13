@@ -1,8 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Syne, Geist_Mono, Vazirmatn } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import { ThemeProvider } from "@/components/providers/ThemeProvider";
+import { Toaster } from "@/components/ui/sonner";
+import { rootMetadata } from "@/lib/seo";
 
 const syne = Syne({
   variable: "--font-syne",
@@ -21,9 +23,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Hanieh Rahim - Frontend Developer",
-  description: "پورتفولیوی حرفه‌ای حانیه رحیم",
+export const metadata: Metadata = rootMetadata();
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
 export default function RootLayout({
@@ -41,6 +47,7 @@ export default function RootLayout({
         <ThemeProvider>
           <ServiceWorkerRegister />
           {children}
+          <Toaster richColors position="top-center" dir="rtl" />
         </ThemeProvider>
       </body>
     </html>

@@ -1,5 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import HomePageClient from "@/components/home/HomePageClient";
+import { buildPageMetadata, defaultBrandDescription } from "@/lib/seo";
+import { brandName, brandRole } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -8,18 +10,16 @@ export async function generateMetadata({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
+  const name = brandName(locale);
+  const role = brandRole(locale);
 
-  return {
-    title: `${t("name")} - ${t("role")}`,
-    description: t("description"),
-    alternates: {
-      canonical: `/${locale}`,
-      languages: {
-        en: "/en",
-        fa: "/fa",
-      },
-    },
-  };
+  return buildPageMetadata({
+    locale,
+    path: "",
+    title: `${name} | ${role}`,
+    description: t("seoDescription") || defaultBrandDescription(locale),
+    type: "profile",
+  });
 }
 
 export default async function HomePage({
