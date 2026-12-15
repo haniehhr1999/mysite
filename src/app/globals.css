@@ -43,8 +43,10 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Admin panel stays light even if the site theme is dark */
-.admin-panel {
+/* Admin panel stays light even if the site theme is dark.
+   body[data-admin-panel] also covers Dialog/AlertDialog/Dropdown portals. */
+.admin-panel,
+body[data-admin-panel] {
   color-scheme: light;
   --background: oklch(0.975 0.008 240);
   --foreground: oklch(0.18 0.03 250);

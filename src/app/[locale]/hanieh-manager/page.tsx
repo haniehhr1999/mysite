@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import {
+  Award,
   BookOpen,
   FolderKanban,
   Loader2,
@@ -12,13 +13,14 @@ import {
 } from "lucide-react";
 
 import { getApiErrorMessage } from "@/lib/getApiErrorMessage";
-import { getBlogs, getComments } from "@/services";
+import { getBlogs, getCertificates, getComments } from "@/services";
 
 export default function AdminDashboardPage() {
   const locale = useLocale();
   const base = `/${locale}/hanieh-manager`;
   const [stats, setStats] = useState({
     blogs: 0,
+    certificates: 0,
     comments: 0,
     loading: true,
   });
@@ -26,11 +28,12 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     let alive = true;
 
-    Promise.all([getBlogs(), getComments()])
-      .then(([blogs, comments]) => {
+    Promise.all([getBlogs(), getCertificates(), getComments()])
+      .then(([blogs, certificates, comments]) => {
         if (!alive) return;
         setStats({
           blogs: blogs.length,
+          certificates: certificates.length,
           comments: comments.length,
           loading: false,
         });
@@ -64,6 +67,14 @@ export default function AdminDashboardPage() {
       tone: "bg-indigo-50 text-indigo-700",
     },
     {
+      href: `${base}/certificates`,
+      label: "گواهینامه‌ها",
+      value: stats.certificates,
+      description: "مدارک و دستاوردها",
+      icon: Award,
+      tone: "bg-emerald-50 text-emerald-700",
+    },
+    {
       href: `${base}/comments`,
       label: "کامنت‌ها",
       value: stats.comments,
@@ -84,7 +95,7 @@ export default function AdminDashboardPage() {
               داشبورد مدیریت محتوا
             </h2>
             <p className="mt-2 max-w-xl text-sm text-muted-foreground">
-              از سایدبار وارد بخش مقالات، پروژه‌ها یا کامنت‌ها شوید.
+              از سایدبار وارد بخش مقالات، پروژه‌ها، گواهینامه‌ها یا کامنت‌ها شوید.
             </p>
           </div>
           <Link
@@ -97,7 +108,7 @@ export default function AdminDashboardPage() {
         </div>
       </section>
 
-      <section className="grid gap-4 sm:grid-cols-3">
+      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon;
           return (

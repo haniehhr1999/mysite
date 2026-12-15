@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "db:setup": "tsx scripts/db-setup.ts",
     "db:seed": "tsx scripts/db-seed.ts",
+    "db:reseed-blogs": "tsx scripts/db-reseed-blogs.ts",
     "db:reset": "tsx scripts/db-setup.ts && tsx scripts/db-seed.ts"
   },
   "dependencies": {

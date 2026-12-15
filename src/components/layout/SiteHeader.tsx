@@ -12,6 +12,7 @@ const links = [
   { href: "", key: "home" as const, hash: "" },
   { href: "/about", key: "about" as const, hash: "" },
   { href: "/projects", key: "projects" as const, hash: "" },
+  { href: "/certificates", key: "certificates" as const, hash: "" },
   { href: "/blogs", key: "blogs" as const, hash: "" },
   { href: "/contact", key: "contact" as const, hash: "" },
 ];
@@ -103,7 +104,7 @@ export function SiteHeader() {
       <div
         className={cn(
           "md:hidden overflow-hidden border-b border-border/60 bg-background/95 backdrop-blur-xl transition-[max-height,opacity] duration-400",
-          open ? "max-h-80 opacity-100" : "max-h-0 opacity-0"
+          open ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
         )}
       >
         <nav className="flex flex-col gap-1 px-5 py-4">

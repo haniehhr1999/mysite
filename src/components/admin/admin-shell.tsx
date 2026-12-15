@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { usePathname } from "next/navigation";
 import { ThemeProvider } from "next-themes";
 import { useRouter } from "next/navigation";
 import {
+  Award,
   BookOpen,
   ExternalLink,
   FolderKanban,
@@ -40,6 +41,12 @@ const links = [
     icon: FolderKanban,
   },
   {
+    href: "/certificates",
+    label: "گواهینامه‌ها",
+    description: "مدارک و دستاوردها",
+    icon: Award,
+  },
+  {
     href: "/comments",
     label: "کامنت‌ها",
     description: "مدیریت نظرات",
@@ -62,6 +69,7 @@ function isActive(pathname: string, base: string, href: string) {
 function pageTitle(pathname: string, base: string) {
   if (pathname.startsWith(`${base}/blogs`)) return "مقالات";
   if (pathname.startsWith(`${base}/projects`)) return "پروژه‌ها";
+  if (pathname.startsWith(`${base}/certificates`)) return "گواهینامه‌ها";
   if (pathname.startsWith(`${base}/comments`)) return "کامنت‌ها";
   return "داشبورد";
 }
@@ -74,6 +82,15 @@ function AdminShellInner({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const title = pageTitle(pathname, base);
+
+  // Portaled dialogs/menus render under body (outside .admin-panel).
+  // Force light tokens on body so they stay light while site theme is dark.
+  useEffect(() => {
+    document.body.dataset.adminPanel = "true";
+    return () => {
+      delete document.body.dataset.adminPanel;
+    };
+  }, []);
 
   const handleLogout = async () => {
     try {

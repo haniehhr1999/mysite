@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { AnimatedText } from "@/components/motion/AnimatedText";
@@ -67,22 +68,15 @@ export default function AboutPage() {
           </div>
 
           <Reveal delay={0.2} immediate>
-            <div className="relative mx-auto flex aspect-[4/5] max-w-md items-end justify-center overflow-hidden rounded-[2rem] border border-border/70 bg-gradient-to-br from-muted via-card to-accent-signal/20 p-8">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,oklch(0.8_0.14_180/0.35),transparent_55%)]" />
-              <div className="relative text-center">
-                <p className="font-display text-6xl font-bold tracking-tight text-foreground md:text-7xl">
-                  H<span className="text-accent-signal">.</span>
-                </p>
-                <p className="mt-3 text-sm uppercase tracking-[0.3em] text-muted-foreground">
-                  Hanieh Rahim
-                </p>
-                <Link
-                  href={`/${locale}`}
-                  className="mt-8 inline-block text-sm text-accent-signal underline-offset-4 hover:underline"
-                >
-                  ← Portfolio
-                </Link>
-              </div>
+            <div className="relative mx-auto aspect-[4/5] max-w-md overflow-hidden rounded-[2rem] border border-border/70">
+              <Image
+                src="/images/about-portrait.jpg"
+                alt="Hanieh Rahim"
+                fill
+                priority
+                sizes="(max-width: 768px) 100vw, 28rem"
+                className="object-cover object-center"
+              />
             </div>
           </Reveal>
         </div>

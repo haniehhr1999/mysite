@@ -5,7 +5,14 @@ import { getSiteUrl } from "@/lib/site";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const locales = ["fa", "en"] as const;
-  const paths = ["", "/about", "/projects", "/blogs", "/contact"] as const;
+  const paths = [
+    "",
+    "/about",
+    "/projects",
+    "/certificates",
+    "/blogs",
+    "/contact",
+  ] as const;
 
   const staticEntries = locales.flatMap((locale) =>
     paths.map((path) => ({

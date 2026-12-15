@@ -21,6 +21,7 @@ import {
   testimonialsData,
 } from "@/data/homeData";
 import ExperienceCard from "@/components/ExperienceCard";
+import { CertificatesSection } from "@/components/home/CertificatesSection";
 import { ProjectCard } from "@/components/projects/ProjectCard";
 import { AnimatedText } from "@/components/motion/AnimatedText";
 import { Reveal } from "@/components/motion/Reveal";
@@ -357,6 +358,8 @@ export default function HomePageClient({ locale }: { locale: string }) {
           </div>
         </div>
       </section>
+
+      <CertificatesSection locale={locale} />
 
       {/* Testimonials */}
       <section id="testimonials" className="py-24 md:py-32">

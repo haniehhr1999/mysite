@@ -41,8 +41,20 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS certificates (
+  id SERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  image TEXT NOT NULL,
+  achievements JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
 CREATE INDEX IF NOT EXISTS idx_blogs_slug ON blogs (slug);
 CREATE INDEX IF NOT EXISTS idx_blogs_status_date ON blogs (status, date DESC);
 CREATE INDEX IF NOT EXISTS idx_comments_blog_id ON comments (blog_id);
 CREATE INDEX IF NOT EXISTS idx_contact_messages_created_at
   ON contact_messages (created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_certificates_created_at
+  ON certificates (created_at DESC);

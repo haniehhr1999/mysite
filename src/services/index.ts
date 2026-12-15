@@ -18,3 +18,11 @@ export {
   getComments,
   deleteComment,
 } from "./comments/comment.service";
+
+export {
+  getCertificates,
+  getCertificateById,
+  addCertificate,
+  editCertificate,
+  deleteCertificate,
+} from "./certificates/certificate.service";

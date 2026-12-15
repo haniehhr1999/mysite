@@ -3,6 +3,7 @@
     "home": "Home",
     "about": "About",
     "projects": "Projects",
+    "certificates": "Certificates",
     "blogs": "Blog",
     "contact": "Contact"
   },
@@ -20,6 +21,8 @@
     "mySkills": "My Skills",
     "featuredProjects": "Featured Projects",
     "viewAllProjects": "View all projects",
+    "certificates": "Certificates",
+    "viewAllCertificates": "View all certificates",
     "portfolioWebsite": "Portfolio Website",
     "ecommerceApp": "E-Commerce App",
     "taskManagement": "Task Management",
@@ -74,6 +77,17 @@
     "subtitle": "Real GitHub case studies by Hanieh Rahim — from a content-rich storefront to a B2B seller dashboard.",
     "viewDemo": "Live demo",
     "viewCode": "GitHub"
+  },
+  "certificates": {
+    "title": "Certificates",
+    "seoTitle": "Certificates by Hanieh Rahim",
+    "seoDescription": "Professional certificates and achievements of Hanieh Rahim in frontend, React, and modern web development.",
+    "subtitle": "Credentials that reflect my learning path and professional expertise.",
+    "loading": "Loading certificates...",
+    "emptyTitle": "No certificates yet",
+    "emptyBody": "New certificates will appear here soon.",
+    "retry": "Try again",
+    "achievements": "Achievements"
   },
   "contact": {
     "badge": "Get in touch",
